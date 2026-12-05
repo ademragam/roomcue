@@ -28,25 +28,25 @@ on the device. Sensor operation and the demo fusion rules do not require a
 cloud service. Thermal-camera integration is still planned.
 
 > **Hackathon prototype.** The thresholds are experimental and fall-detection
-> accuracy has not been validated. The live sensor-to-fusion pipeline and
-> dashboard, alarm and notification integrations are still to be connected.
+> accuracy has not been validated. The Pi reports live demo alerts in the
+> terminal. Dashboard, physical alarm and notification integrations are planned.
 
 ## How it fits together
 
-The two sensor tracks remain independently testable. This is the target data
-path; dashed connections into the fusion core and outputs are pending.
+The sensor tracks remain independently testable. Solid connections are used
+by the live demo. Dashed connections are planned.
 
 ```mermaid
 flowchart LR
     L["RPLIDAR C1<br/>Position, extent, stillness"]
     T["Raythink EX100<br/>Thermal input planned"]
     W["SEN0224 / LIS2DH<br/>Nano ESP32 · 50 Hz"]
-    P["Raspberry Pi 5<br/>Demo fusion core"]
+    P["Raspberry Pi 5<br/>Fusion and terminal alert"]
     O["Dashboard · alarm<br/>Notifications planned"]
 
-    L -. "JSON status" .-> P
+    L -- "JSON status" --> P
     T -. "Planned" .-> P
-    W -. "USB CSV / WLAN UDP" .-> P
+    W -- "WLAN UDP" --> P
     P -. "Suspected-fall event" .-> O
 
     classDef room fill:#E2F4EF,stroke:#39796F,color:#21453F
@@ -61,9 +61,9 @@ flowchart LR
 
 The wearable sends six fields: a Nano boot timestamp, three acceleration
 axes in m/s², and clipping/overrun flags. USB and UDP use the same sample.
-The Pi can already record USB samples with host-monotonic receive timestamps;
-the live LiDAR JSON stream uses the same clock when run on the same Pi boot.
-Live wiring into the fusion core and acquisition-time alignment remain open.
+The live runner timestamps UDP datagrams on the Pi and uses the LiDAR JSON
+timestamps from the same Pi clock. The USB recorder also uses the Pi's
+monotonic clock. Acquisition-time alignment remains open.
 
 Read the contracts: [wearable → Pi](docs/wearable-to-pi.md) and
 [LiDAR → Pi](docs/environmental-to-pi.md).
@@ -72,16 +72,18 @@ Read the contracts: [wearable → Pi](docs/wearable-to-pi.md) and
 
 | Component | In the repository | Still to verify or build |
 | :--- | :--- | :--- |
-| **Wearable · Track 2** | SEN0224/LIS2DH acceleration at nominal 50 Hz; USB CSV; WLAN UDP; mock transport tests. Initial Pi UDP and powerbank captures reported below. | Receive-rate/loss measurements, real reconnect and calibration. |
+| **Wearable · Track 2** | SEN0224/LIS2DH acceleration at nominal 50 Hz, USB CSV, WLAN UDP and mock transport tests. The Pi received samples after a powerbank restart and after a hotspot interruption. | Receive-rate/loss measurements and calibration. |
 | **LiDAR · Track 1** | Room mapping, foreground clusters, position/extent/stillness, configurable length threshold, saved test areas, JSON output and simulation. Initial joint captures reported below. | Fresh validation of the demo threshold and motion/cue timing in repeated trials. |
 | **Thermal camera · Track 1** | Raythink EX100 selected for the planned thermal input. | Camera integration has not started. |
-| **Shared Pi** | Timestamped USB recorder and a tested temporal fusion core. | Live sensor connections to fusion, dashboard, alarm and notifications. |
+| **Shared Pi** | Timestamped USB recorder, live fusion of WLAN and LiDAR, and terminal alerts. | Dashboard, physical alarm and notifications. |
 | **Wrist enclosure** | Editable OpenSCAD sources, STL files and fit checks. | Physical print and hardware fit validation. |
 
 An initial [joint Pi/WLAN trial report (PR #11)](https://github.com/ademragam/thermalguard/pull/11)
 records UDP reception after a powerbank restart and paired LiDAR/wearable
-captures. The recordings remain local; the lying trial's late cue still needs
-to be matched to the actual movement before evaluating the fusion timing rule.
+captures. A follow-up replay of a controlled lie-down and arm movement
+produced one alert 0.538 s after the wearable trigger. The live Pi trial
+produced one alert after 5.29 s. In the subsequent seated control, the team
+reported no additional alert. See the [Pi run instructions](pi/README.md).
 
 The wearable currently uses the **LIS2DH accelerometer**, replacing the earlier
 BNO055 plan. It measures acceleration including gravity; it does not provide
