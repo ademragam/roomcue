@@ -197,7 +197,7 @@ def cmd_live(args):
                 h = np.array(history)
                 spread = float(np.linalg.norm(h[:, 1:3].std(axis=0)))
                 extent = float(np.median(h[:, 3]))
-                is_long = extent > LONG_CLUSTER_EXTENT_M
+                is_long = extent > args.long_extent
                 is_still = spread < args.still_spread
                 if is_still:
                     if still_since is None:
@@ -302,6 +302,8 @@ def main():
     s.add_argument("--min-range", type=float, default=0.4, help="Punkte naeher am Lidar ignorieren (m)")
     s.add_argument("--gap", type=float, default=0.30, help="max. Punktabstand innerhalb einer Person (m)")
     s.add_argument("--still-spread", type=float, default=0.08, help="max. Positionsstreuung (m) fuer 'ruhig'")
+    s.add_argument("--long-extent", type=float, default=LONG_CLUSTER_EXTENT_M,
+                   metavar="METRES", help="Clusterlaenge fuer 'laenglich' (m, Standard: %(default)s)")
     s.add_argument("--hint-after", "--alarm-after", type=float, default=5.0,
                    help="Sekunden laenglich und ruhig bis zum LiDAR-Hinweis")
     s = sub.add_parser("record")
@@ -310,8 +312,11 @@ def main():
     s.add_argument("--seconds", type=float, default=0, help="0 = bis Strg+C")
 
     args = p.parse_args()
-    if args.cmd == "live" and args.select_area and args.no_plot:
-        p.error("--select-area braucht das Plotfenster")
+    if args.cmd == "live":
+        if args.select_area and args.no_plot:
+            p.error("--select-area braucht das Plotfenster")
+        if not math.isfinite(args.long_extent) or args.long_extent <= 0:
+            p.error("--long-extent muss eine endliche, positive Zahl in Metern sein")
     {"info": cmd_info, "scan-room": cmd_scan_room, "live": cmd_live, "record": cmd_record}[args.cmd](args)
 
 
