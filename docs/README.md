@@ -5,11 +5,12 @@ both tracks must agree on. Per the development guidelines, document each stream'
 data format, units, and what every timestamp represents — including its clock
 source and time basis.
 
-One file per stream. Suggested entries:
+One file per stream:
 
-- `wearable-to-pi.md` — serial/network payload from the wearable (Track 2).
-- `environmental-to-pi.md` — thermal/LiDAR payload from the environmental
-  track (Track 1).
+- [`wearable-to-pi.md`](wearable-to-pi.md) — USB acceleration samples from
+  the wearable (Track 2).
+- [`environmental-to-pi.md`](environmental-to-pi.md) — live LiDAR status from
+  the environmental track (Track 1).
 
 For each stream, record:
 
@@ -21,6 +22,8 @@ For each stream, record:
   Pi monotonic clock, wall clock), and the time basis (epoch, boot, …).
 - **Rate:** nominal sample rate and any batching.
 
-The [wearable LIS2DH stream](wearable-to-pi.md) defines the current USB serial
-format, units, timing, and measurement-quality flags. The environmental contract
-and Pi clock alignment remain to be implemented.
+The [wearable LIS2DH stream](wearable-to-pi.md) defines the USB serial format,
+units, timing, and measurement-quality flags. The
+[environmental LiDAR stream](environmental-to-pi.md) defines live status and
+Pi monotonic timestamps. Clock alignment and fusion of both streams remain
+to be implemented on the shared Pi.

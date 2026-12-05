@@ -11,10 +11,14 @@ Ohne Hardware: --sim anhaengen (simulierter Raum mit Person, die hinfaellt).
 import argparse
 import csv
 import itertools
+import json
+import math
 import os
 import sys
+import tempfile
 import time
 from collections import deque
+from pathlib import Path
 
 import numpy as np
 
@@ -62,6 +66,36 @@ def cmd_scan_room(args):
     print(f"Raumkarte gespeichert: {args.map} (Abdeckung {room.coverage():.0%} der Winkel)")
 
 
+def load_area(path):
+    with path.open(encoding="utf-8") as file:
+        bounds = json.load(file)
+    if not isinstance(bounds, dict):
+        raise ValueError("JSON-Objekt mit xmin, xmax, ymin, ymax erwartet")
+    values = [bounds[key] for key in ("xmin", "xmax", "ymin", "ymax")]
+    if not all(type(value) in (int, float) and math.isfinite(value) for value in values):
+        raise ValueError("Grenzen muessen endliche Zahlen in Metern sein")
+    xmin, xmax, ymin, ymax = values
+    if xmin >= xmax or ymin >= ymax:
+        raise ValueError("Minimum muss kleiner als Maximum sein")
+    return (xmin, ymin), (xmax, ymax)
+
+
+def save_area(path, area):
+    (xmin, ymin), (xmax, ymax) = area
+    bounds = {"xmin": xmin, "xmax": xmax, "ymin": ymin, "ymax": ymax}
+    temporary_path = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
+                                         delete=False) as file:
+            temporary_path = Path(file.name)
+            json.dump(bounds, file, indent=2, allow_nan=False)
+            file.write("\n")
+        temporary_path.replace(path)
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
+
+
 def cmd_live(args):
     if not os.path.exists(args.map):
         sys.exit(f"Keine Raumkarte {args.map}. Erst: scan-room")
@@ -74,6 +108,14 @@ def cmd_live(args):
     long_still_since = None
     history = deque()  # (t, x, y, extent) der groessten Person, letzte WINDOW_S Sekunden
     area = None
+    if args.area_file is not None:
+        try:
+            area = load_area(args.area_file)
+        except FileNotFoundError:
+            if not args.select_area:
+                sys.exit(f"Keine Testflaeche {args.area_file}. Erst: live --select-area --area-file …")
+        except (OSError, ValueError, KeyError, OverflowError) as error:
+            sys.exit(f"Testflaeche {args.area_file} konnte nicht geladen werden: {error}")
 
     plt = None
     selector = None
@@ -96,39 +138,59 @@ def cmd_live(args):
 
             def select_area(press, release):
                 nonlocal area, still_since, long_still_since
-                start = (press.xdata, press.ydata)
-                end = (release.xdata, release.ydata)
-                area = (np.minimum(start, end), np.maximum(start, end))
+                coordinates = (press.xdata, release.xdata, press.ydata, release.ydata)
+                if None in coordinates or not np.isfinite(coordinates).all():
+                    return
+                xmin, xmax = sorted(coordinates[:2])
+                ymin, ymax = sorted(coordinates[2:])
+                if xmin >= xmax or ymin >= ymax:
+                    return
+                area = (xmin, ymin), (xmax, ymax)
                 history.clear()
                 still_since = None
                 long_still_since = None
+                if args.area_file is not None:
+                    try:
+                        save_area(args.area_file, area)
+                    except OSError as error:
+                        print(f"Testflaeche konnte nicht gespeichert werden: {error}", file=sys.stderr)
+                    else:
+                        print(f"Testflaeche gespeichert: {args.area_file}", file=sys.stderr)
 
             # Keep the widget alive throughout the scan loop.
             selector = RectangleSelector(ax, select_area, button=[1], interactive=True,
                                          minspanx=0.15, minspany=0.15,
                                          props={"facecolor": "tab:green", "alpha": 0.18})
+            if area is not None:
+                (xmin, ymin), (xmax, ymax) = area
+                selector.extents = (xmin, xmax, ymin, ymax)
 
     lidar = open_lidar(args)
     t_last = time.monotonic()
     try:
         for angles, dists, _ in lidar.iter_scans():
+            now = time.monotonic()
             fg = room.foreground(angles, dists)
             pts = polar_to_xy(angles[fg], dists[fg])
             if area is not None:
                 lower, upper = area
                 pts = pts[np.all((pts >= lower) & (pts <= upper), axis=1)]
-            people = cluster(pts, max_gap=args.gap)
-            now = time.monotonic()
+            waiting_for_area = args.select_area and area is None
+            people = [] if waiting_for_area else cluster(pts, max_gap=args.gap)
             hz = 1.0 / max(now - t_last, 1e-6)
             t_last = now
 
             # Ueber ein Zeitfenster glaetten: einzelne Umdrehungen sind zu verrauscht.
             status = "niemand"
-            if args.select_area and area is None:
+            hint = False
+            if waiting_for_area:
                 status = "Testflaeche im Plot mit der linken Maustaste aufziehen"
             elif people:
+                status = "Cluster wird ausgewertet"
                 p = max(people, key=lambda c: c["n"])
                 history.append((now, p["x"], p["y"], p["extent"]))
+            else:
+                history.clear()
             while history and now - history[0][0] > WINDOW_S:
                 history.popleft()
             if people and len(history) >= 5:
@@ -149,6 +211,7 @@ def cmd_live(args):
                     if long_still_since is None:
                         long_still_since = now
                     if now - long_still_since >= args.hint_after:
+                        hint = True
                         status = f"LiDAR-Hinweis: laenglicher, ruhiger Cluster ({extent:.2f} m)"
                 else:
                     long_still_since = None
@@ -156,9 +219,16 @@ def cmd_live(args):
                 still_since = None
                 long_still_since = None
 
-            line = " | ".join(f"({c['x']:+.2f},{c['y']:+.2f}) {c['extent']:.2f}m n={c['n']}"
-                              for c in people) or "-"
-            print(f"{hz:4.1f} Hz  {len(people)} Objekt(e): {line}  ->  {status}")
+            if args.json:
+                print(json.dumps({
+                    "t_monotonic_s": now,
+                    "cluster_present": bool(people),
+                    "lidar_hint": hint,
+                }), flush=True)
+            else:
+                line = " | ".join(f"({c['x']:+.2f},{c['y']:+.2f}) {c['extent']:.2f}m n={c['n']}"
+                                  for c in people) or "-"
+                print(f"{hz:4.1f} Hz  {len(people)} Objekt(e): {line}  ->  {status}")
 
             if plt:
                 if not plt.fignum_exists(fig.number):
@@ -226,6 +296,8 @@ def main():
     s = sub.add_parser("live")
     s.add_argument("--no-plot", action="store_true")
     s.add_argument("--select-area", action="store_true", help="Testflaeche im Plot per Maus eingrenzen")
+    s.add_argument("--area-file", type=Path, help="Testflaeche als JSON laden und im Plot speichern")
+    s.add_argument("--json", action="store_true", help="Ein JSON-Objekt pro Umdrehung ausgeben")
     s.add_argument("--margin", type=float, default=0.15, help="min. Abstand vor der Raumkarte (m)")
     s.add_argument("--min-range", type=float, default=0.4, help="Punkte naeher am Lidar ignorieren (m)")
     s.add_argument("--gap", type=float, default=0.30, help="max. Punktabstand innerhalb einer Person (m)")

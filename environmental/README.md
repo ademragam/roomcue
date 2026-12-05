@@ -17,8 +17,6 @@ This is a hackathon prototype; fall-detection accuracy has not been validated.
 
 ## Stream interface
 
-So far the LiDAR code only records raw scans to CSV; the format, units and
-timestamp semantics are documented in
-[`lidar/README.md`](lidar/README.md#stream-interface-recorded-csv). The
-contract for data sent to the Pi is not defined yet; it will live in
-[`../docs/`](../docs/) as `environmental-to-pi.md`.
+The [live LiDAR stream](../docs/environmental-to-pi.md) provides the status
+used by the Pi. The [LiDAR README](lidar/README.md#stream-interface-recorded-csv)
+documents the separate raw CSV recording format.

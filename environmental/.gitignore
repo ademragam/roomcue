@@ -2,3 +2,4 @@
 __pycache__/
 *.pyc
 lidar/room_map.npz
+lidar/area.json
