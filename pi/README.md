@@ -37,7 +37,31 @@ The CSV keeps the six firmware fields and adds:
 The recorder can attach after the Nano's startup header has already been
 sent. It validates sample fields and reports diagnostics and quality counts on
 stderr. The receive timestamps give a common time basis for the Pi logs.
-Sensor-clock alignment and sensor fusion are still pending.
+Sensor-clock alignment and live fusion wiring are still pending.
+
+## Demo fusion core
+
+`fusion.py` provides a Python 3.10+ rule-based demo core. `AccelerationTrigger`
+emits a motion event when acceleration magnitude rises above 3 g after a
+sample at or below that threshold. `Fusion` reports `Sturzverdacht` when a subsequent
+LiDAR hint rises within eight seconds, with a cluster present and both streams
+updated within the last second. An already-active hint does not count as a
+new cue. These thresholds have not been validated for fall detection.
+
+Callers must supply validated samples with three finite acceleration axes
+in m/s² and timestamps from the same Pi's `time.monotonic()` clock on the
+same boot. Nano milliseconds are retained only as diagnostic metadata. Use
+`wearable()` for wearable receive times, `motion_event()` for trigger events,
+and `lidar()` for the JSON stream's timestamp and Boolean flags. Reset the
+trigger after invalid or clipped samples; call `invalidate()` on a stream
+fault.
+
+The module is not connected to UDP, USB, the LiDAR process, or alarms yet.
+Run the offline checks from the repository root:
+
+```sh
+python3 -B -m unittest discover -s pi -p 'test_*.py'
+```
 
 ## Stream interfaces
 
