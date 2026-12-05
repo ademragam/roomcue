@@ -49,6 +49,11 @@ Each track folder has its own README.
 
 ## Git conventions
 
+- Use the personal GitHub account `ademragam` for this repository, not an SAP
+  account. Commit author and committer email must be `a.ragam2007@gmail.com`.
+  Configure this identity locally for this repository, without changing global
+  Git settings.
+
 - Create a new branch from the repository's default branch for every new
   feature before changing code. Do not develop features directly on the default
   branch.
