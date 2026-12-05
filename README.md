@@ -72,11 +72,16 @@ Read the contracts: [wearable → Pi](docs/wearable-to-pi.md) and
 
 | Component | In the repository | Still to verify or build |
 | :--- | :--- | :--- |
-| **Wearable · Track 2** | SEN0224/LIS2DH acceleration at nominal 50 Hz; USB CSV; WLAN UDP; mock transport tests. Live USB and WLAN association checked on the Nano. | Pi UDP reception/rate, powerbank startup, real reconnect and calibration. |
-| **LiDAR · Track 1** | Room mapping, foreground clusters, position/extent/stillness, configurable length threshold, saved test areas, JSON output and simulation. | Fresh validation of the demo threshold and joint sensor trials. |
+| **Wearable · Track 2** | SEN0224/LIS2DH acceleration at nominal 50 Hz; USB CSV; WLAN UDP; mock transport tests. Initial Pi UDP and powerbank captures reported below. | Receive-rate/loss measurements, real reconnect and calibration. |
+| **LiDAR · Track 1** | Room mapping, foreground clusters, position/extent/stillness, configurable length threshold, saved test areas, JSON output and simulation. Initial joint captures reported below. | Fresh validation of the demo threshold and motion/cue timing in repeated trials. |
 | **Thermal camera · Track 1** | Raythink EX100 selected for the planned thermal input. | Camera integration has not started. |
 | **Shared Pi** | Timestamped USB recorder and a tested temporal fusion core. | Live sensor connections to fusion, dashboard, alarm and notifications. |
 | **Wrist enclosure** | Editable OpenSCAD sources, STL files and fit checks. | Physical print and hardware fit validation. |
+
+An initial [joint Pi/WLAN trial report (PR #11)](https://github.com/ademragam/thermalguard/pull/11)
+records UDP reception after a powerbank restart and paired LiDAR/wearable
+captures. The recordings remain local; the lying trial's late cue still needs
+to be matched to the actual movement before evaluating the fusion timing rule.
 
 The wearable currently uses the **LIS2DH accelerometer**, replacing the earlier
 BNO055 plan. It measures acceleration including gravity; it does not provide
