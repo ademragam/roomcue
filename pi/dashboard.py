@@ -21,9 +21,11 @@ class Dashboard:
 
 
 @contextmanager
-def serve_dashboard(port):
+def serve_dashboard(port, audio_dir=None):
     dashboard = Dashboard()
     page = Path(__file__).with_name("dashboard.html").read_bytes()
+    clips = [path.read_bytes() for path in sorted(audio_dir.glob("*.mp3"))] if audio_dir else []
+    audio = {f"/alarm-audio/{i}.mp3": clip for i, clip in enumerate(clips)}
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
@@ -32,8 +34,11 @@ def serve_dashboard(port):
             elif self.path == "/status":
                 wearable, lidar, waiting, alarm_id = dashboard.status
                 body = json.dumps(dict(wearable=wearable, lidar=lidar,
-                                       waiting=waiting, alarm=alarm_id)).encode()
+                                       waiting=waiting, alarm=alarm_id,
+                                       audio=list(audio))).encode()
                 self.respond("application/json", body)
+            elif self.path in audio:
+                self.respond("audio/mpeg", audio[self.path])
             else:
                 self.send_error(404)
 
