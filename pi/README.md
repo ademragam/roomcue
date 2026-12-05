@@ -58,8 +58,23 @@ The runner timestamps UDP datagrams on receipt with the Pi's monotonic clock
 and uses the scan timestamp emitted by the LiDAR process on that same Pi.
 Each trigger produces a JSON event with `status: "Sturzverdacht"`, the
 LiDAR and wearable event timestamps, and the Nano timestamp in milliseconds.
-The terminal shows the demo event. Dashboard, buzzer and notification
-integration are pending. Press Ctrl+C to stop the receiver and LiDAR.
+The terminal shows the demo event. Press Ctrl+C to stop the receiver and LiDAR.
+
+### Touchscreen dashboard
+
+Start live fusion with the local dashboard enabled:
+
+```sh
+environmental/.venv/bin/python -B pi/live_fusion.py --dashboard-port 8080
+```
+
+Open `http://127.0.0.1:8080` in Chromium on the Pi and switch to full
+screen. The dashboard fits the 1024 × 600 Waveshare touchscreen.
+It shows each sensor's status, highlights motion while fusion is waiting for
+a LiDAR hint, and shows a red alarm when fusion emits `Sturzverdacht`.
+Tap **Alarm quittieren** to clear that event on this browser. A new event
+raises a new alarm. The dashboard listens on the Pi's loopback interface.
+Audio and notifications are planned.
 
 ## Demo fusion core
 
