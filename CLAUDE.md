@@ -20,6 +20,23 @@ wearable. Processing runs locally, and thermal data stays on the device.
   dashboard, alarm, and notification components. Start with a simple rule-based
   baseline. Machine learning is a planned extension.
 
+## Repository layout
+
+Code is organized by track, so each one stays independently testable. Put new
+code in the matching folder; do not mix tracks in one change.
+
+- `wearable/` — Track 2: BNO055 motion firmware (Arduino Nano ESP32,
+  PlatformIO).
+- `environmental/` — Track 1: thermal camera + LiDAR sensing.
+- `pi/` — Shared: time-aligns both streams on the Raspberry Pi 5, flags
+  suspected falls, drives dashboard/alarm/notification.
+- `docs/` — Shared: stream interface contracts (formats, units, timestamp
+  semantics) both tracks agree on.
+- `.github/CODEOWNERS` — maps each folder to its track owner for automatic PR
+  review requests.
+
+Each track folder has its own README.
+
 ## Development guidelines
 
 - Keep both sensor tracks independently testable.

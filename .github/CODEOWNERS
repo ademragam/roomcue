@@ -1,0 +1,15 @@
+# CODEOWNERS — automatically request a review from the track owner on a PR.
+# Replace the @placeholder handles with real GitHub usernames.
+# Later entries win over earlier ones for the same path.
+
+# Track 2 — wearable firmware
+/wearable/        @TODO-wearable-owner
+
+# Track 1 — environmental sensing
+/environmental/   @TODO-environmental-owner
+
+# Shared Raspberry Pi fusion — both tracks review
+/pi/              @TODO-wearable-owner @TODO-environmental-owner
+
+# Shared stream contracts — both tracks review
+/docs/            @TODO-wearable-owner @TODO-environmental-owner
