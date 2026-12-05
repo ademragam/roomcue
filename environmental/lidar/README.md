@@ -46,10 +46,17 @@ not try to open the same sensor. If the sensor moves, recalibrate with
 2. **Foreground:** points at least `max(0.15 m, 3 % of distance)` closer than the room map and at least 0.4 m (`--min-range`) from the LiDAR.
 3. **Clusters:** points closer than 0.30 m are linked (two legs become one person); clusters need at least 5 points.
 4. **Smoothing:** position and length of the largest cluster over a 1.5 s window.
-   Median length > 0.8 m is treated as elongated. Position spread below 0.08 m counts as still.
+   Median length above `--long-extent` (0.8 m by default) is treated as elongated.
+   Position spread below 0.08 m counts as still.
 5. **LiDAR cue:** An elongated, still cluster produces a cue after `--hint-after` (5 s).
    A seated person with extended legs can produce the same cue as a lying person.
    A fall decision requires additional evidence, such as a motion event from the wearable.
+
+To try a different length threshold for the current placement and test area:
+
+```bash
+python3 lidar/lidar_test.py live --no-plot --area-file lidar/area.json --json --long-extent 0.60
+```
 
 Known limitation: a person lying along the LiDAR's line of sight shows only
 their near end, so their length is underestimated.
