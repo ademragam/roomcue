@@ -46,3 +46,15 @@ wearable. Processing runs locally, and thermal data stays on the device.
   and `docs: document sensor timestamp semantics`.
 - Mark breaking changes with `!` before the colon or a
   `BREAKING CHANGE: <description>` footer.
+
+## Pull requests
+
+- Always open a pull request with a written description — never leave the body
+  empty. Write it directly as part of opening the PR, without being asked.
+- Write a clear title following the Conventional Commits format, the same as
+  commit messages (for example `feat(wearable): stream BNO055 readings over USB
+  serial`).
+- In the description, summarize what changed and why, which sensor track it
+  affects (Track 1, Track 2, or the shared Pi), and how it was tested or run.
+  Note any follow-up work or known limitations.
+- Keep descriptions concise and in English.
