@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="docs/assets/thermalguard-mark.svg" alt="Thermalguard mark" width="104" height="104" />
+  <img src="docs/assets/thermalguard-mark.svg" alt="" width="80" height="80" />
 </p>
 
 <p align="center">
-  <img src="docs/assets/thermalguard-banner.jpg" alt="Thermalguard. Room sensing meets wrist motion. An illustrated room with LiDAR points and thermal contours beside a wrist sensor." width="100%" />
+  <img src="docs/assets/thermalguard-banner.svg" alt="Thermalguard. Room sensing and wrist motion." width="100%" />
 </p>
 
 <p align="center">
