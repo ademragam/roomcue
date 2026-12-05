@@ -1,21 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 280">
   <title>Thermalguard</title>
   <desc>A room-sensing trace and a wrist-motion trace meet at a single point.</desc>
-  <rect width="1120" height="280" rx="14" fill="#f3f0e5"/>
-  <path d="M1 14A13 13 0 0 1 14 1h1092a13 13 0 0 1 13 13v252a13 13 0 0 1-13 13H14a13 13 0 0 1-13-13Z"
-        fill="none" stroke="#d7dac8" stroke-width="2"/>
-  <text x="54" y="156" fill="#192d28" font-family="Helvetica, Arial, sans-serif"
+  <rect width="1120" height="280" rx="14" fill="#192d28"/>
+  <text x="54" y="156" fill="#f3f0e5" font-family="Helvetica, Arial, sans-serif"
         font-size="82" font-weight="700" letter-spacing="-4">Thermalguard</text>
-  <text x="58" y="198" fill="#496056" font-family="Helvetica, Arial, sans-serif"
+  <text x="58" y="198" fill="#c4d28a" font-family="Helvetica, Arial, sans-serif"
         font-size="26">Room sensing and wrist motion</text>
   <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M693 91h93l41 49h191" stroke="#52684f" stroke-width="3"/>
-    <path d="M693 190h55l28-28 25 17 26-39" stroke="#9c4a31" stroke-width="3"/>
-    <path d="M925 80v120" stroke="#d7dac8" stroke-width="2" stroke-dasharray="3 8"/>
-    <circle cx="827" cy="140" r="13" fill="#f3f0e5" stroke="#192d28" stroke-width="3"/>
-    <circle cx="827" cy="140" r="4" fill="#192d28"/>
-    <circle cx="693" cy="91" r="4" fill="#52684f"/>
-    <circle cx="693" cy="190" r="4" fill="#9c4a31"/>
-    <circle cx="1018" cy="140" r="4" fill="#52684f"/>
+    <path d="M693 91h93l41 49h191" stroke="#f3f0e5" stroke-width="3"/>
+    <path d="M693 190h55l28-28 25 17 26-39" stroke="#c4d28a" stroke-width="3"/>
+    <path d="M925 80v120" stroke="#f3f0e5" opacity=".28" stroke-width="2"
+          stroke-dasharray="3 8"/>
+    <circle cx="827" cy="140" r="13" fill="#192d28" stroke="#f3f0e5" stroke-width="3"/>
+    <circle cx="827" cy="140" r="4" fill="#c4d28a"/>
+    <circle cx="693" cy="91" r="4" fill="#f3f0e5"/>
+    <circle cx="693" cy="190" r="4" fill="#c4d28a"/>
+    <circle cx="1018" cy="140" r="4" fill="#f3f0e5"/>
   </g>
 </svg>
