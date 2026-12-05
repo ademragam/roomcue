@@ -19,6 +19,14 @@ The scanner probes `0x18` (expected) and `0x19`, checks `WHO_AM_I = 0x33`,
 and prefers `0x18` if both match. Measurement uses high-resolution +/-8 g
 mode at 50 Hz. Each 12-bit count represents 4 mg.
 
+## 3D-printed wrist enclosure
+
+The [enclosure package](hardware/enclosure/README.md) contains editable
+OpenSCAD sources, base and lid STL files, print orientations, assembly notes,
+and selected fit/slicer diagrams. Dimensions are estimates for a first print;
+physical fit has not been validated. Keep the sensor mounting orientation
+consistent when recording data for later ML.
+
 ## Build and run
 
 From `wearable/` with the PlatformIO CLI installed:
