@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -23,7 +23,7 @@
     padding: 22px 36px 16px;
     display: grid;
     grid-template-rows: auto 1fr auto;
-    gap: 18px;
+    gap: 15px;
   }
 
   header, footer, .brand, .connection, .sensor {
@@ -68,7 +68,7 @@
     align-items: center;
     min-height: 295px;
     border-radius: 24px;
-    padding: 30px 34px;
+    padding: 26px 34px;
     background: var(--panel);
     color: #f9fcff;
   }
@@ -175,8 +175,17 @@
     font-weight: 700;
   }
   .sensor-state[data-live="true"], .connection[data-live="true"] { color: #12684f; }
-  footer { color: #445674; font-size: 13px; }
+  footer { flex-wrap: wrap; color: #445674; font-size: 13px; }
   footer strong { letter-spacing: -.02em; }
+  .audio-test {
+    margin: 0;
+    padding: 8px 12px;
+    min-height: 44px;
+    color: #234576;
+    background: #f9fbff;
+    border: 1px solid #d5deeb;
+  }
+  .audio-test:focus-visible { outline-color: #234576; }
 
   @media (max-width: 620px) {
     .screen { padding: 15px; }
@@ -191,50 +200,58 @@
 <div class="screen">
   <header>
     <div class="brand"><span class="brand-mark" aria-hidden="true">⌁</span>Thermalguard</div>
-    <div class="connection" id="connection"><span class="dot" aria-hidden="true"></span><span id="connection-label">Pi wird verbunden</span></div>
+    <div class="connection" id="connection"><span class="dot" aria-hidden="true"></span><span id="connection-label">Connecting to Pi</span></div>
   </header>
   <main>
     <section class="monitor" aria-labelledby="headline">
       <div class="copy">
         <div class="status" role="status" aria-atomic="true">
-          <span class="tag"><span class="dot" aria-hidden="true"></span><span id="level">Verbindung</span></span>
-          <h1 id="headline">Warte auf den Pi</h1>
-          <p class="description" id="description">Der Sensorstatus erscheint, sobald die Live-Fusion läuft.</p>
+          <span class="tag"><span class="dot" aria-hidden="true"></span><span id="level">Connection</span></span>
+          <h1 id="headline">Waiting for the Pi</h1>
+          <p class="description" id="description">Sensor status appears when live fusion is running.</p>
         </div>
-        <button id="acknowledge" type="button" hidden>Alarm quittieren</button>
+        <button id="acknowledge" type="button" hidden>Cancel alarm</button>
       </div>
       <div class="scope" aria-hidden="true">
         <span class="scope-point"></span><span class="scope-point"></span>
         <span class="scope-center" id="scope-center">–</span>
       </div>
     </section>
-    <section class="sensors" aria-label="Sensorstatus">
+    <section class="sensors" aria-label="Sensor status">
       <div class="sensor">
         <span class="sensor-icon" aria-hidden="true">⌁</span>
-        <div><strong>Wearable</strong><small>Beschleunigung per WLAN</small></div>
-        <span class="sensor-state" id="wearable"><span class="dot" aria-hidden="true"></span><span>Kein Signal</span></span>
+        <div><strong>Wearable</strong><small>Acceleration over Wi-Fi</small></div>
+        <span class="sensor-state" id="wearable"><span class="dot" aria-hidden="true"></span><span>No signal</span></span>
       </div>
       <div class="sensor">
         <span class="sensor-icon" aria-hidden="true">◎</span>
-        <div><strong>LiDAR</strong><small>Raumbewegung</small></div>
-        <span class="sensor-state" id="lidar"><span class="dot" aria-hidden="true"></span><span>Kein Signal</span></span>
+        <div><strong>LiDAR</strong><small>Room monitoring</small></div>
+        <span class="sensor-state" id="lidar"><span class="dot" aria-hidden="true"></span><span>No signal</span></span>
       </div>
     </section>
   </main>
-  <footer><strong>Team Chronex</strong><span>Hackathon-Prototyp</span></footer>
+  <footer>
+    <strong>Team Chronex</strong>
+    <span id="audio-status" role="status"></span>
+    <button class="audio-test" id="audio-test" type="button" hidden>Test voice alert</button>
+    <span>Hackathon prototype</span>
+  </footer>
 </div>
 <script>
   const byId = id => document.getElementById(id);
   const acknowledgeButton = byId("acknowledge");
+  const audioButton = byId("audio-test");
+  const alarmAudio = new Audio();
   const modes = {
-    offline: ["Verbindung", "Warte auf den Pi", "Der Sensorstatus erscheint, sobald die Live-Fusion läuft.", "–"],
-    missing: ["Sensorstatus", "Warte auf Signale", "Sobald beide Sensoren Daten liefern, startet die Überwachung.", "–"],
-    ready: ["Überwachung", "System bereit", "Wearable und LiDAR liefern Live-Daten.", "✓"],
-    waiting: ["Bewegung", "Bewegung erkannt", "Warte auf einen passenden LiDAR-Hinweis.", "⌁"],
-    alarm: ["Alarm", "Sturzverdacht", "Bitte vor Ort nachsehen.", "!"],
+    offline: ["Connection", "Waiting for the Pi", "Sensor status appears when live fusion is running.", "–"],
+    missing: ["Sensor status", "Waiting for sensors", "Monitoring starts when both sensors are sending data.", "–"],
+    ready: ["Monitoring", "System ready", "Wearable and LiDAR are sending live data.", "✓"],
+    waiting: ["Motion", "Motion detected", "Waiting for a matching LiDAR signal.", "⌁"],
+    alarm: ["Alarm", "Possible fall", "Please check in person.", "!"],
   };
   let status = null;
   let latestAlarm = null;
+  let previousClip = null;
   let acknowledged = localStorage.getItem("thermalguard-acknowledged");
 
   function setText(element, text) {
@@ -255,28 +272,52 @@
     setText(byId("description"), description);
     setText(byId("scope-center"), glyph);
     acknowledgeButton.hidden = !alarm;
+    audioButton.hidden = !status?.audio?.length;
     byId("connection").dataset.live = Boolean(status);
-    setText(byId("connection-label"), status ? "Pi verbunden" : "Pi getrennt");
+    setText(byId("connection-label"), status ? "Pi connected" : "Pi disconnected");
     for (const id of ["wearable", "lidar"]) {
       const row = byId(id);
       const live = Boolean(status?.[id]);
       row.dataset.live = live;
-      setText(row.lastElementChild, live ? "Aktiv" : "Kein Signal");
+      setText(row.lastElementChild, live ? "Live" : "No signal");
     }
   }
 
   acknowledgeButton.addEventListener("click", () => {
+    alarmAudio.pause();
+    setText(byId("audio-status"), "");
     acknowledged = latestAlarm;
     localStorage.setItem("thermalguard-acknowledged", acknowledged);
     render();
   });
+
+  function playAnnouncement() {
+    const clips = status?.audio || [];
+    if (!clips.length) return;
+    const alternatives = clips.length > 1 ? clips.filter(clip => clip !== previousClip) : clips;
+    const clip = alternatives[Math.floor(Math.random() * alternatives.length)];
+    previousClip = clip;
+    alarmAudio.src = clip;
+    setText(byId("audio-status"), "");
+    alarmAudio.play().catch(error => {
+      if (error.name === "AbortError") return;
+      setText(byId("audio-status"), error.name === "NotAllowedError"
+        ? "Tap to enable sound."
+        : "Could not play the voice alert.");
+    });
+  }
+
+  audioButton.addEventListener("click", playAnnouncement);
 
   async function poll() {
     try {
       const response = await fetch("/status", { signal: AbortSignal.timeout(2000) });
       if (!response.ok) throw new Error("Status unavailable");
       status = await response.json();
-      if (status.alarm) latestAlarm = status.alarm;
+      if (status.alarm && status.alarm !== latestAlarm) {
+        latestAlarm = status.alarm;
+        if (latestAlarm !== acknowledged) playAnnouncement();
+      }
     } catch {
       status = null;
     }

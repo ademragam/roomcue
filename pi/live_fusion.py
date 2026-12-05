@@ -107,9 +107,15 @@ def main():
     parser.add_argument("--area-file", type=Path)
     parser.add_argument("--long-extent", type=float, default=0.60, metavar="METRES")
     parser.add_argument("--dashboard-port", type=int, help="serve the local dashboard on this port")
+    parser.add_argument("--alarm-audio-dir", type=Path, help="directory with MP3 alarm announcements")
     args = parser.parse_args()
     if args.dashboard_port is not None and not 1 <= args.dashboard_port <= 65535:
         parser.error("--dashboard-port must be between 1 and 65535")
+    if args.alarm_audio_dir is not None:
+        if args.dashboard_port is None:
+            parser.error("--alarm-audio-dir requires --dashboard-port")
+        if not any(args.alarm_audio_dir.glob("*.mp3")):
+            parser.error("--alarm-audio-dir must contain at least one MP3")
     if not 1 <= args.udp_port <= 65535:
         parser.error("--udp-port must be between 1 and 65535")
     lidar_dir = args.lidar_dir.resolve()
@@ -119,7 +125,7 @@ def main():
 
     command = [sys.executable, "-u", "lidar/lidar_test.py", "live", "--no-plot",
                "--area-file", str(area_file), "--long-extent", str(args.long_extent), "--json"]
-    dashboard_server = (serve_dashboard(args.dashboard_port) if args.dashboard_port
+    dashboard_server = (serve_dashboard(args.dashboard_port, args.alarm_audio_dir) if args.dashboard_port
                         else nullcontext())
     try:
         with dashboard_server as dashboard, socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:

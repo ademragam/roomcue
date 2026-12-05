@@ -72,9 +72,16 @@ Open `http://127.0.0.1:8080` in Chromium on the Pi and switch to full
 screen. The dashboard fits the 1024 × 600 Waveshare touchscreen.
 It shows each sensor's status, highlights motion while fusion is waiting for
 a LiDAR hint, and shows a red alarm when fusion emits `Sturzverdacht`.
-Tap **Alarm quittieren** to clear that event on this browser. A new event
+Tap **Cancel alarm** to clear that event on this browser. A new event
 raises a new alarm. The dashboard listens on the Pi's loopback interface.
-Audio and notifications are planned.
+Notifications are planned.
+
+To enable spoken alarms, put one or more short MP3 clips in a directory on
+the Pi and start the same command with `--alarm-audio-dir /path/to/clips`.
+Tap **Test voice alert** once in Chromium to allow sound playback and check
+the audio output. Each new alarm plays one clip. With multiple clips, the
+dashboard chooses at random and skips the clip it played last. Cancelling
+an alarm stops playback. The clips play locally without an internet connection.
 
 ## Demo fusion core
 
