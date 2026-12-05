@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="440" viewBox="0 0 1360 440" role="img" aria-labelledby="title description">
+  <title id="title">Thermalguard</title>
+  <desc id="description">Room context meets wrist motion. Concept artwork combines thermal contours of a person, LiDAR scan points and an acceleration waveform. It is not captured sensor data.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#301B39"/>
+      <stop offset="1" stop-color="#20152B"/>
+    </linearGradient>
+    <linearGradient id="heat" x1="0" y1="1" x2="0.8" y2="0">
+      <stop stop-color="#DA608A"/>
+      <stop offset="0.5" stop-color="#FFAE86"/>
+      <stop offset="1" stop-color="#FFF0BA"/>
+    </linearGradient>
+    <linearGradient id="signal" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#FFAE86"/>
+      <stop offset="0.6" stop-color="#E975A2"/>
+      <stop offset="1" stop-color="#8EDDD2"/>
+    </linearGradient>
+    <clipPath id="frame"><rect width="1360" height="440" rx="26"/></clipPath>
+    <path id="person" d="M1080 142C1057 142 1045 155 1037 176L1015 229Q1011 245 1024 249Q1035 252 1041 238L1058 199L1057 247L1038 310Q1034 324 1047 328Q1061 333 1066 315L1080 268L1095 316Q1100 331 1114 327Q1125 323 1121 309L1101 247L1102 199L1118 238Q1125 251 1138 248Q1151 243 1145 229L1124 176C1116 155 1102 142 1080 142Z"/>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1360" height="440" fill="url(#background)"/>
+    <g fill="none" stroke="#74506C" stroke-width="1.5" opacity="0.38">
+      <circle cx="1080" cy="220" r="110"/>
+      <circle cx="1080" cy="220" r="174"/>
+      <circle cx="1080" cy="220" r="238"/>
+      <path d="M854 409L1080 220L1292 403M905 43L1080 220L1349 100"/>
+    </g>
+    <g fill="#8EDDD2" opacity="0.7">
+      <circle cx="876" cy="103" r="3"/><circle cx="932" cy="46" r="3"/>
+      <circle cx="995" cy="3" r="3"/><circle cx="1244" cy="49" r="3"/>
+      <circle cx="1303" cy="138" r="3"/><circle cx="1316" cy="239" r="3"/>
+      <circle cx="1275" cy="354" r="3"/><circle cx="1203" cy="422" r="3"/>
+      <circle cx="940" cy="411" r="3"/><circle cx="871" cy="340" r="3"/>
+      <circle cx="844" cy="239" r="3"/>
+    </g>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#person" stroke="#A74379" stroke-width="64" opacity="0.18"/>
+      <circle cx="1080" cy="109" r="54" stroke="#A74379" stroke-width="2" opacity="0.6"/>
+      <use href="#person" stroke="#DA608A" stroke-width="33" opacity="0.25"/>
+      <circle cx="1080" cy="109" r="39" stroke="#DA608A" stroke-width="2" opacity="0.8"/>
+      <use href="#person" stroke="#FFAE86" stroke-width="10" opacity="0.55"/>
+    </g>
+    <use href="#person" fill="url(#heat)"/>
+    <circle cx="1080" cy="109" r="24" fill="url(#heat)"/>
+    <path d="M1079 163C1067 186 1069 210 1080 238C1091 211 1092 184 1079 163Z" fill="#FFF0BA" opacity="0.45"/>
+    <g transform="rotate(24 1029 234)">
+      <rect x="1014" y="225" width="30" height="18" rx="5" fill="#20152B" stroke="#8EDDD2" stroke-width="2"/>
+      <path d="M1020 234H1024L1027 230L1030 238L1033 234H1038" fill="none" stroke="#8EDDD2" stroke-width="1.6"/>
+    </g>
+    <g font-family="Trebuchet MS, Arial, sans-serif">
+      <g transform="translate(74 54)" fill="none" stroke="#FFAE86" stroke-width="2.5">
+        <path d="M0 5L18 0L36 5V21C36 33 18 43 18 43S0 33 0 21Z"/>
+        <path d="M8 20H13L17 13L22 27L26 20H30"/>
+      </g>
+      <text x="127" y="80" font-size="21" fill="#D6BDD9">Team Chronex</text>
+      <text x="68" y="198" font-size="104" font-weight="700" letter-spacing="-4" fill="#FFF0BA">Thermalguard</text>
+      <text x="75" y="251" font-size="29" fill="#F1D7E8">Room context meets wrist motion.</text>
+      <text x="75" y="386" font-size="19" fill="#D6BDD9">Local processing. Thermal data stays on the device.</text>
+    </g>
+    <path d="M76 331H183L198 325L209 337L222 331H328L343 319L358 345L372 331H462L477 297L492 352L506 326L520 331H705" fill="none" stroke="url(#signal)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="710" cy="331" r="6" fill="#8EDDD2"/>
+  </g>
+</svg>
