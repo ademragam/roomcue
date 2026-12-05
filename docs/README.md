@@ -8,8 +8,8 @@ source and time basis.
 One file per stream. Suggested entries:
 
 - `wearable-to-pi.md` — serial/network payload from the wearable (Track 2).
-- `environmental-to-pi.md` — thermal/LiDAR payload from the environmental
-  track (Track 1).
+- [`environmental-to-pi.md`](environmental-to-pi.md) — live LiDAR status from
+  the environmental track (Track 1).
 
 For each stream, record:
 
@@ -20,5 +20,3 @@ For each stream, record:
 - **Timestamp:** what it marks, the clock source (sensor clock, ESP32 millis,
   Pi monotonic clock, wall clock), and the time basis (epoch, boot, …).
 - **Rate:** nominal sample rate and any batching.
-
-No contracts defined yet.
