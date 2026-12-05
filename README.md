@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/readme-hero.svg" alt="Thermalguard — room context meets wrist motion. Illustrated thermal contours, LiDAR points and a motion signal." width="100%" />
+  <img src="docs/assets/thermalguard-banner.jpg" alt="Thermalguard. Room sensing meets wrist motion. An illustrated room with LiDAR points and thermal contours beside a wrist sensor." width="100%" />
 </p>
 
 <p align="center">
