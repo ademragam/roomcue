@@ -29,7 +29,16 @@ simulated room instead of hardware; `--port` defaults to `/dev/ttyUSB0`.
 | `python lidar/lidar_test.py scan-room` | Scan the empty room, write `lidar/room_map.npz` |
 | `python lidar/lidar_test.py live [--no-plot]` | Live detection: clusters, length and stillness |
 | `python lidar/lidar_test.py live --select-area` | Draw a rectangle around the test area with the left mouse button to limit detection |
+| `python lidar/lidar_test.py live --select-area --area-file lidar/area.json` | Draw or adjust the rectangle and save it |
+| `python lidar/lidar_test.py live --no-plot --area-file lidar/area.json --json` | Reuse the saved rectangle and stream [live status](../../docs/environmental-to-pi.md) |
 | `python lidar/lidar_test.py record --label <name>` | Record raw scans to CSV in `data/lidar/` |
+
+With `--select-area --area-file`, each completed selection saves `xmin`,
+`xmax`, `ymin` and `ymax` in metres in the LiDAR frame. The raw scans in
+the plot can still show points outside the area. Clustering uses only points
+inside it. Stop the plot before restarting without it, so both processes do
+not try to open the same sensor. If the sensor moves, recalibrate with
+`scan-room` and redraw the rectangle for the new setup.
 
 ## How detection works
 
