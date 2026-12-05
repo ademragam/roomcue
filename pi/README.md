@@ -83,6 +83,13 @@ the audio output. Each new alarm plays one clip. With multiple clips, the
 dashboard chooses at random and skips the clip it played last. Cancelling
 an alarm stops playback. The clips play locally without an internet connection.
 
+On the Pi 5, use `python3 -B pi/live_fusion.py --dashboard-port 8080
+--gpio-alarm` for one short tone on GPIO 18 per new suspected-fall event.
+This mode uses the Pi's `lgpio` package and the DFRobot FIT0449 speaker.
+With the Pi powered off, connect the speaker's signal, power and ground
+to physical pins 12, 1 and 6 respectively. Adjust the speaker's volume
+with its onboard dial.
+
 ## Demo fusion core
 
 `fusion.py` provides a Python 3.10+ rule-based demo core. `AccelerationTrigger`

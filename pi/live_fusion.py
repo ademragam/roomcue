@@ -17,6 +17,7 @@ from uuid import uuid4
 from dashboard import serve_dashboard
 
 from fusion import AccelerationTrigger, Fusion
+from gpio_alarm import gpio_alarm
 from record_wearable import MAX_LINE_BYTES, MILLIS_PERIOD, parse_sample
 
 
@@ -71,7 +72,7 @@ class LiveInputs:
             return None
 
 
-def forward_streams(sock, lidar, dashboard=None):
+def forward_streams(sock, lidar, dashboard=None, beep=None):
     inputs = LiveInputs()
     partial = b""
     alarm_id = None
@@ -96,6 +97,8 @@ def forward_streams(sock, lidar, dashboard=None):
                     if alarm is not None:
                         print(json.dumps(alarm), flush=True)
                         alarm_id = uuid4().hex
+                        if beep is not None:
+                            beep()
             if dashboard is not None:
                 dashboard.publish(inputs.fusion, time.monotonic(), alarm_id)
 
@@ -107,7 +110,9 @@ def main():
     parser.add_argument("--area-file", type=Path)
     parser.add_argument("--long-extent", type=float, default=0.60, metavar="METRES")
     parser.add_argument("--dashboard-port", type=int, help="serve the local dashboard on this port")
-    parser.add_argument("--alarm-audio-dir", type=Path, help="directory with MP3 alarm announcements")
+    audio = parser.add_mutually_exclusive_group()
+    audio.add_argument("--alarm-audio-dir", type=Path, help="directory with MP3 alarm announcements")
+    audio.add_argument("--gpio-alarm", action="store_true", help="play a short tone on Pi 5 GPIO 18")
     args = parser.parse_args()
     if args.dashboard_port is not None and not 1 <= args.dashboard_port <= 65535:
         parser.error("--dashboard-port must be between 1 and 65535")
@@ -127,8 +132,10 @@ def main():
                "--area-file", str(area_file), "--long-extent", str(args.long_extent), "--json"]
     dashboard_server = (serve_dashboard(args.dashboard_port, args.alarm_audio_dir) if args.dashboard_port
                         else nullcontext())
+    alarm_output = gpio_alarm() if args.gpio_alarm else nullcontext()
     try:
-        with dashboard_server as dashboard, socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+        with (dashboard_server as dashboard, alarm_output as beep,
+              socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock):
             if dashboard is not None:
                 print(f"Dashboard at http://127.0.0.1:{args.dashboard_port}", file=sys.stderr)
             sock.bind(("0.0.0.0", args.udp_port))
@@ -137,7 +144,7 @@ def main():
                 print(f"LiDAR starting. Listening for wearable on UDP {args.udp_port}.",
                       file=sys.stderr, flush=True)
                 try:
-                    forward_streams(sock, lidar, dashboard)
+                    forward_streams(sock, lidar, dashboard, beep)
                 finally:
                     if lidar.poll() is None:
                         lidar.send_signal(signal.SIGINT)
@@ -148,7 +155,7 @@ def main():
                             lidar.wait()
     except KeyboardInterrupt:
         return 0
-    except (OSError, subprocess.TimeoutExpired) as error:
+    except (ImportError, OSError, subprocess.TimeoutExpired) as error:
         parser.exit(1, f"{error}\n")
 
 
