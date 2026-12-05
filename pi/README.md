@@ -37,7 +37,29 @@ The CSV keeps the six firmware fields and adds:
 The recorder can attach after the Nano's startup header has already been
 sent. It validates sample fields and reports diagnostics and quality counts on
 stderr. The receive timestamps give a common time basis for the Pi logs.
-Sensor-clock alignment and live fusion wiring are still pending.
+Acquisition-time alignment between the sensor clocks is still pending.
+
+## Run live fusion on the Pi
+
+Power the Nano, connect it to the same WLAN as the Pi, and direct its UDP
+stream to the Pi on port 5005. Stop any previous UDP receiver or LiDAR plot.
+With the room map and test area already saved, run from the repository root
+using the Python environment that has the LiDAR dependencies installed:
+
+```sh
+environmental/.venv/bin/python -B pi/live_fusion.py
+```
+
+By default, the runner opens `environmental/lidar/area.json` and uses a
+0.60 m LiDAR extent threshold. Use `--area-file PATH`, `--long-extent METRES`
+or `--udp-port PORT` to match a different demo setup.
+
+The runner timestamps UDP datagrams on receipt with the Pi's monotonic clock
+and uses the scan timestamp emitted by the LiDAR process on that same Pi.
+Each trigger produces a JSON event with `status: "Sturzverdacht"`, the
+LiDAR and wearable event timestamps, and the Nano timestamp in milliseconds.
+The terminal shows the demo event. Dashboard, buzzer and notification
+integration are pending. Press Ctrl+C to stop the receiver and LiDAR.
 
 ## Demo fusion core
 
@@ -56,8 +78,9 @@ and `lidar()` for the JSON stream's timestamp and Boolean flags. Reset the
 trigger after invalid or clipped samples; call `invalidate()` on a stream
 fault.
 
-The module is not connected to UDP, USB, the LiDAR process, or alarms yet.
-Run the offline checks from the repository root:
+The live runner uses the UDP wearable stream and the LiDAR JSON process.
+The USB recorder remains available for capture. Run the core's offline checks
+from the repository root:
 
 ```sh
 python3 -B -m unittest discover -s pi -p 'test_*.py'
