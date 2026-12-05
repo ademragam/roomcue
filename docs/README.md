@@ -21,4 +21,6 @@ For each stream, record:
   Pi monotonic clock, wall clock), and the time basis (epoch, boot, …).
 - **Rate:** nominal sample rate and any batching.
 
-No contracts defined yet.
+The [wearable LIS2DH stream](wearable-to-pi.md) defines the current USB serial
+format, units, timing, and motion-feature limits. The environmental contract
+and Pi clock alignment remain to be implemented.
