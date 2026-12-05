@@ -1,75 +1,66 @@
-# Wearable → Pi: LIS2DH motion stream
+# Wearable → Pi: LIS2DH acceleration stream
 
-Track 2 diagnostic/baseline stream over USB serial at 115200 baud.
-The Arduino Nano ESP32 probes I²C addresses 0x18 and 0x19; 0x18 is expected.
-The SEN0224 operates in high-resolution +/-8 g mode at 50 Hz.
+Track 2 over USB serial at 115200 baud. The Arduino Nano ESP32 reads the
+SEN0224 in high-resolution +/-8 g mode at 50 Hz, with expected I²C address
+0x18 (0x19 is also probed). Only timestamped axis values and measurement
+quality flags are emitted; preprocessing and fall decisions belong downstream.
 
-## Framing
+## Framing and fields
 
-UTF-8/ASCII lines terminated by the Arduino serial newline. Ignore lines
-starting with # (startup diagnostics and errors). After initialization, a CSV
-header precedes sample rows; a reboot repeats diagnostics and the header.
-There is no fall alarm or fused body posture in this stream.
+Ignore diagnostic lines starting with `#`. A CSV header precedes sample rows;
+a reboot repeats startup diagnostics and the header. Lines use the Arduino
+serial newline. Field order is:
 
 ```csv
-t_ms,ax_m_s2,ay_m_s2,az_m_s2,norm_m_s2,norm_deviation_m_s2,change_m_s3,peak_m_s2,rms_m_s2,window_valid,still,impact_candidate,clipped,overrun
+t_ms,ax_m_s2,ay_m_s2,az_m_s2,clipped,overrun
+32669,-1.294,-4.668,-9.767,0,0
 ```
 
 | Field | Unit/type | Meaning |
 | --- | --- | --- |
-| t_ms | unsigned 32-bit milliseconds | Nano millis() when the complete XYZ read finishes |
-| ax_m_s2, ay_m_s2, az_m_s2 | m/s², signed decimal | Specific force in the sensor axes; gravity is not removed |
-| norm_m_s2 | m/s² | sqrt(ax² + ay² + az²) |
-| norm_deviation_m_s2 | m/s² | abs(norm - 9.80665), not linear acceleration |
-| change_m_s3 | m/s³ | Norm of the difference between successive sensor-frame vectors, divided by elapsed time |
-| peak_m_s2 | m/s² | Maximum norm in the last completed window |
-| rms_m_s2 | m/s² | sqrt(Var(ax) + Var(ay) + Var(az)) in the last completed window |
-| window_valid | 0/1 | Last completed window had at least 40 samples |
-| still | 0/1 | Last completed valid window met the provisional rest rule |
-| impact_candidate | 0/1 | Current norm >= 3 * 9.80665 m/s²; not a fall verdict |
-| clipped | 0/1 | Any current axis is near full scale (absolute reading >= 8160 mg) |
+| t_ms | unsigned 32-bit milliseconds | Nano millis() at complete XYZ read completion |
+| ax_m_s2, ay_m_s2, az_m_s2 | signed decimal, m/s² | Acceleration/specific force in sensor axes, including gravity |
+| clipped | 0/1 | Any current axis has absolute reading >= 8160 mg, near saturation |
 | overrun | 0/1 | Sensor STATUS_REG reports unread XYZ data was overwritten |
+
+Axis values are converted from signed high-resolution counts using 4 mg per
+count and 9.80665 / 1000 m/s² per mg. No offset calibration, smoothing, gravity
+subtraction, window features, thresholds, or classification is applied. Quality
+flags are not labels for machine learning.
 
 ## Time and rate
 
-The clock source is the ESP32 boot-relative millis() clock, not UTC or an
-external sensor clock. t_ms approximates acquisition by stamping I²C read
-completion. Sensor sampling is asynchronous; it has no per-sample timestamp
-in this firmware. Timing accuracy is limited by the 20 ms sampling interval,
-polling, I²C transfer, and scheduler jitter. millis() wraps after about 49.7
-days; elapsed intervals in firmware use unsigned subtraction.
+The clock source is the ESP32 boot-relative millis() clock, not UTC or a
+per-sample sensor clock. Read-completion timestamps approximate acquisition;
+sensor sampling is asynchronous at nominally 20 ms intervals. Polling every
+2 ms, I²C transfer, and scheduler jitter add timing uncertainty. millis() wraps
+after approximately 49.7 days. Firmware computes polling intervals with
+unsigned subtraction.
 
-Output is nominally 50 rows/s, one fresh XYZ sample per row. The data-ready
-flag prevents retransmission of a stale sample. Errors or missed data reduce
-the actual rate. On the Pi, record an independent monotonic receive timestamp
-and track boot sessions, header repetitions, and rollover. Nano t_ms and Pi
-receive time are different clocks: they must be aligned before sensor fusion.
+A data-ready check emits each fresh available XYZ sample once. Nominal output
+is 50 rows/s; errors and overwritten samples reduce the actual rate. The Pi
+should retain Nano timestamps, add its own monotonic receive timestamps, and
+track boot sessions, repeated headers, and rollover. These clocks must be
+aligned before combining wearable and environmental data.
 
-## Windows and quality
+## Measurement quality and later ML
 
-Non-overlapping windows start at their first sample and complete after at
-least 1000 ms. Window values are held until the next window completes, so
-still can lag current motion by about one window. Before the first completed
-valid window, window_valid and still are 0; window metrics start at 0.
-Rest needs RMS < 0.15 m/s² and the mean norm within 0.1 g of one g.
-Free fall is not treated as rest just because its vector is constant.
+An I²C read error emits a diagnostic and no sample row; no zero-valued sample
+is substituted. Clipped and overrun rows are retained and flagged. The overrun
+flag indicates loss, not the number of lost samples; timestamps can help
+identify gaps. Saturated values cannot represent the full acceleration peak.
+Keep quality information when recording or selecting training windows.
 
-An I²C read error emits a # diagnostic, omits a sample, and resets feature
-history. A gap exceeding 100 ms, clipping, or overrun also resets history.
-The first sample after reset has change_m_s3 = 0 because no derivative is
-available; window_valid = 0 until a fresh valid window completes. Clipped
-or overrun samples are still emitted and flagged; do not treat their peaks
-or derivatives as reliable measurements. Saturated peaks are lower bounds.
+Label activities and fall events separately when collecting training data.
+The eventual model defines its required windows and preprocessing. Raw axis
+time series allow magnitude, peaks, changes, and stillness features to be
+computed later. This stream contains no velocity or validated fall verdict.
 
-## Physical limits
+Sensor-specific offset/scale calibration is pending. Gravity remains present,
+so direct integration cannot provide reliable velocity during wrist rotation.
 
-These are measured accelerations and candidate features, not calibrated
-velocity, displacement, or a validated fall detector. Gravity is not reliably
-separable from wrist motion with only this accelerometer. Vector differences
-also include rotation of the sensor axes, so change_m_s3 is not inertial jerk.
-No sensor-specific offset/scale calibration has been applied. Thresholds must
-be tuned on labelled data at the actual wrist placement; shared Pi logic
-should combine environmental evidence before flagging a suspected fall.
+## Compatibility
 
-This CSV replaces the earlier human-readable mg diagnostic output. No Pi
-parser exists in the repository yet.
+This six-column CSV replaces the previous fourteen-column motion-feature CSV.
+Consumers must use the current header; do not parse old column indices. No Pi
+parser exists in this repository yet.

@@ -1,9 +1,9 @@
 #include <Arduino.h>
 #include <Wire.h>
-#include "motion_features.h"
+#include <cstdlib>
 
 uint8_t sensorAddress = 0;
-MotionFeatures motion;
+constexpr float kGravity = 9.80665f;
 uint32_t lastPollMs = 0;
 
 bool readRegisters(uint8_t address, uint8_t reg, uint8_t *data, uint8_t count) {
@@ -28,11 +28,13 @@ constexpr int16_t toMilligravity(uint8_t low, uint8_t high) {
 }
 static_assert(toMilligravity(0xA0, 0x0F) == 1000, "+1 g conversion");
 static_assert(toMilligravity(0x60, 0xF0) == -1000, "-1 g conversion");
+static_assert(toMilligravity(0x00, 0x80) == -8192, "negative full-scale conversion");
+static_assert(toMilligravity(0xF0, 0x7F) == 8188, "positive full-scale conversion");
 
 void setup() {
   Serial.begin(115200);
   while (!Serial) delay(10);
-  Serial.println("# SEN0224 LIS2DH motion features; provisional wrist thresholds");
+  Serial.println("# SEN0224 LIS2DH acceleration stream");
   if (!Wire.begin(A4, A5, 100000)) {
     Serial.println("# ERROR: Could not start I2C on A4/A5");
     return;
@@ -63,26 +65,24 @@ void setup() {
     return;
   }
   Serial.printf("# LIS2DH ready at 0x%02X; range +/-8 g, 50 Hz\n", sensorAddress);
-  Serial.println("t_ms,ax_m_s2,ay_m_s2,az_m_s2,norm_m_s2,norm_deviation_m_s2,change_m_s3,peak_m_s2,rms_m_s2,window_valid,still,impact_candidate,clipped,overrun");
+  Serial.println("t_ms,ax_m_s2,ay_m_s2,az_m_s2,clipped,overrun");
   delay(100);
 }
 
 void loop() {
   delay(1);
-  if (sensorAddress == 0 || millis() - lastPollMs < 20) return;
+  if (sensorAddress == 0 || millis() - lastPollMs < 2) return;
   lastPollMs = millis();
   uint8_t status;
   if (!readRegisters(sensorAddress, 0x27, &status, 1)) {
-    motion.reset();
-    Serial.println("# ERROR: Status read failed; motion window reset");
+    Serial.println("# ERROR: Status read failed");
     return;
   }
   if ((status & 0x08) == 0) return;
   uint8_t data[6];
   // OUT_X_L with auto-increment gives one complete XYZ sample.
   if (!readRegisters(sensorAddress, 0x28 | 0x80, data, sizeof(data))) {
-    motion.reset();
-    Serial.println("# ERROR: XYZ read failed; motion window reset");
+    Serial.println("# ERROR: XYZ read failed");
     return;
   }
   const uint32_t timeMs = millis();
@@ -94,11 +94,7 @@ void loop() {
     if (std::abs(mg) >= 8160) clipped = true;
   }
   const bool overrun = (status & 0x80) != 0;
-  if (clipped || overrun) motion.reset();
-  const MotionSample sample = motion.update(timeMs, axes[0], axes[1], axes[2]);
-  Serial.printf("%lu,%.3f,%.3f,%.3f,%.3f,%.3f,%.2f,%.3f,%.3f,%d,%d,%d,%d,%d\n",
+  Serial.printf("%lu,%.3f,%.3f,%.3f,%d,%d\n",
                 static_cast<unsigned long>(timeMs), axes[0], axes[1], axes[2],
-                sample.magnitude, sample.normDeviation, sample.changeRate,
-                sample.windowPeak, sample.windowRms, sample.windowValid,
-                sample.still, sample.impactCandidate, clipped, overrun);
+                clipped, overrun);
 }

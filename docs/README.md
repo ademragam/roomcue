@@ -22,5 +22,5 @@ For each stream, record:
 - **Rate:** nominal sample rate and any batching.
 
 The [wearable LIS2DH stream](wearable-to-pi.md) defines the current USB serial
-format, units, timing, and motion-feature limits. The environmental contract
+format, units, timing, and measurement-quality flags. The environmental contract
 and Pi clock alignment remain to be implemented.

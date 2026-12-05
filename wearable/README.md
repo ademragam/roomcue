@@ -1,15 +1,10 @@
 # Wearable — Track 2
 
-Wearable motion sensing for Thermalguard. A DFRobot SEN0224 (LIS2DH)
-accelerometer is read by an Arduino Nano ESP32 over I²C. It replaces the BNO055
-and provides acceleration including gravity, without fused orientation. Firmware
-is developed in VS Code with PlatformIO and the Arduino framework.
-
-The firmware probes `0x18` (expected) and `0x19`, verifies `WHO_AM_I = 0x33`,
-and prefers `0x18` if both match. It uses high-resolution +/-8 g mode at 50 Hz
-and streams timestamped XYZ values and motion features at nominally 50 Hz.
-Failed I²C reads print an error instead of sample values. This is a hackathon
-prototype; wrist thresholds and fall-detection accuracy have not been validated.
+A DFRobot SEN0224 (LIS2DH) accelerometer on an Arduino Nano ESP32 streams
+timestamped X/Y/Z acceleration for later data collection and ML. It replaces
+the BNO055 and has no fused orientation output. Firmware uses PlatformIO and
+the Arduino framework. No thresholds, derived motion features, velocity, or
+fall decisions are computed on the wearable.
 
 ## Wiring
 
@@ -20,90 +15,59 @@ prototype; wrist thresholds and fall-detection accuracy have not been validated.
 | SDA | A4 |
 | SCL | A5 |
 
-## Build
+The scanner probes `0x18` (expected) and `0x19`, checks `WHO_AM_I = 0x33`,
+and prefers `0x18` if both match. Measurement uses high-resolution +/-8 g
+mode at 50 Hz. Each 12-bit count represents 4 mg.
 
-With the PlatformIO CLI installed, from the repository root:
+## Build and run
 
-```sh
-pio run --project-dir wearable
-```
-
-Or open `wearable/` in VS Code with the PlatformIO extension.
-
-Test the physics and motion logic without a sensor, from `wearable/`:
+From `wearable/` with the PlatformIO CLI installed:
 
 ```sh
-clang++ -std=c++11 -Wall -Wextra -Werror -I include test/motion_features_test.cpp -o /tmp/thermalguard-motion-features-test
-/tmp/thermalguard-motion-features-test
-```
-
-The assert-based tests cover rest, free fall, rotation, impact peaks, missing
-samples, timestamp rollover, and duplicate timestamps.
-
-## Flash
-
-Connect the Nano ESP32 over USB and select **PlatformIO → Upload** in VS Code.
-Open the serial monitor at **115200 baud**. Firmware waits for the USB serial
-connection before scanning. If DFU upload returns `LIBUSB_ERROR_PIPE`, double-press
-RESET to enter upload mode and retry `pio run --target upload`. Open the monitor:
-
-```sh
+pio run
+pio run --target upload
 pio device monitor --baud 115200
 ```
 
-Rotate the sensor: gravity should move between axes, with approximately
-9.80665 m/s² along the vertical axis at rest. After about a second of stable
-readings, `window_valid=1` and `still=1` should appear. Ordinary arm movements
-can also trigger `impact_candidate`; it is not a fall alarm.
+Or open `wearable/` in VS Code with the PlatformIO extension and use Upload
+and Serial Monitor. Only one monitor can open the USB port at a time. If DFU
+upload returns `LIBUSB_ERROR_PIPE`, double-press RESET and retry. Firmware
+waits for the USB serial connection before scanning. Compile-time assertions
+check the conversion at +/-1 g and both signed full-scale limits.
 
-## Physics and accuracy
+## Live output
 
-High-resolution +/-8 g readings use 4 mg per count; multiply by
-`9.80665 / 1000` to convert mg to m/s². Total acceleration is
-`norm = sqrt(ax² + ay² + az²)` and is independent of sensor orientation.
-At rest its magnitude is approximately one g; in ideal free fall it approaches
-zero. A supported accelerometer measures specific force, including the effect
-of gravity. It does not directly measure velocity or position.
+Diagnostics start with `#`. The CSV header and sample rows are:
 
-`norm_deviation = abs(norm - g)` measures departure from the one-g baseline.
-It is **not** gravity-removed linear acceleration: different motion vectors
-can have the same magnitude. `change = norm(a_now - a_previous) / dt` describes
-changes in the sensor frame, including rotation of the gravity vector. It is
-**not** inertial translational jerk. No velocity or distance is integrated:
-without orientation and gravity separation, integration accumulates drift.
+```csv
+t_ms,ax_m_s2,ay_m_s2,az_m_s2,clipped,overrun
+32669,-1.294,-4.668,-9.767,0,0
+```
 
-Each completed one-second window provides a peak norm and RMS variation
-`sqrt(Var(ax) + Var(ay) + Var(az))`. This variation is computed around the
-window mean, without claiming that the mean is the gravity vector. A window
-needs at least 40 samples. Rest requires RMS below 0.15 m/s² and a mean norm
-within 0.1 g of one g. A 3 g sample marks an impact candidate. These are
-provisional constants in `include/motion_features.h`, not medical thresholds.
-Gaps over 100 ms, I²C errors, clipping, or overrun reset window history.
+The first field is milliseconds since the Nano booted. The next three are
+accelerations in the sensor axes in m/s², including gravity. At rest, gravity
+should have magnitude approximately 9.80665 m/s². Negative values describe
+axis direction. `clipped=1` means an axis is near saturation; `overrun=1`
+means the sensor overwrote unread XYZ data. These flags describe measurement
+quality, not whether a fall occurred. I²C errors omit the sample and print a
+diagnostic. A data-ready check prevents repeating old samples; polling every
+2 ms reduces missed data while output remains nominally 50 Hz.
 
-No offset or scale calibration has been applied to this individual sensor.
-Before tuning thresholds, record stable readings in all six orientations
-(each axis pointing up and down); check opposing readings near +/-g and
-near-zero transverse axes. Offset and scale errors need calibration before
-claiming measurement accuracy. Near +/-8 g per-axis saturation, peaks become
-lower bounds. A wrist can remain still while the body moves, or move abruptly
-without a fall.
+See the [stream contract](../docs/wearable-to-pi.md) for exact fields, units,
+clock source, rollover, and Pi time-alignment requirements. The six-column CSV
+replaces the previous fourteen-column motion-feature stream.
 
-## Rules before machine learning
+## Later machine learning
 
-Keep collecting the raw axes together with these features. Start with the
-explicit impact candidate and rest measurements as a baseline, then combine
-wearable and environmental evidence on the shared Pi for a suspected fall.
-Use labelled recordings from the actual wrist placement to tune thresholds
-and compare later ML models against that baseline. Anomaly detection identifies
-unusual motion; it does not establish that a fall occurred.
+Record these timestamped axis values as time series, retaining quality flags
+and boot sessions. Label recording segments separately with the actual
+activity, wrist placement, and whether a fall occurred. Features such as
+magnitude, peaks, changes, and stillness can be computed later from the same
+recordings. The eventual model determines its input windows and preprocessing;
+no trained model or training recorder is included here.
 
-## Stream interface
-
-Diagnostics start with `#`; the header and samples use CSV. Fields include
-boot-relative timestamps, sensor-frame accelerations in m/s², motion features,
-and quality flags. The output replaces the old human-readable mg lines.
-No existing Pi parser consumes that old format in this repository.
-
-See the complete [wearable stream contract](../docs/wearable-to-pi.md) for
-field order, units, timestamp semantics, quality flags, and window timing.
-Time alignment and the combined fall decision remain shared Pi work.
+No sensor-specific offset or scale calibration has been applied. Check stable
+readings with each axis pointing up and down (near +/-g, other axes near zero)
+before claiming measurement accuracy. The accelerometer cannot reliably
+separate gravity from arbitrary wrist motion for velocity integration. This
+hackathon prototype has no validated fall-detection accuracy.
