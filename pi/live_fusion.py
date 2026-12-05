@@ -2,6 +2,7 @@
 """Run the LiDAR and WLAN wearable fusion on the Pi."""
 
 import argparse
+from contextlib import nullcontext
 import json
 import os
 from pathlib import Path
@@ -11,6 +12,9 @@ import socket
 import subprocess
 import sys
 import time
+from uuid import uuid4
+
+from dashboard import serve_dashboard
 
 from fusion import AccelerationTrigger, Fusion
 from record_wearable import MAX_LINE_BYTES, MILLIS_PERIOD, parse_sample
@@ -67,9 +71,10 @@ class LiveInputs:
             return None
 
 
-def forward_streams(sock, lidar):
+def forward_streams(sock, lidar, dashboard=None):
     inputs = LiveInputs()
     partial = b""
+    alarm_id = None
     with selectors.DefaultSelector() as selector:
         selector.register(sock, selectors.EVENT_READ, "wearable")
         selector.register(lidar.stdout, selectors.EVENT_READ, "lidar")
@@ -90,6 +95,9 @@ def forward_streams(sock, lidar):
                     alarm = inputs.lidar(line, time.monotonic())
                     if alarm is not None:
                         print(json.dumps(alarm), flush=True)
+                        alarm_id = uuid4().hex
+            if dashboard is not None:
+                dashboard.publish(inputs.fusion, time.monotonic(), alarm_id)
 
 
 def main():
@@ -98,7 +106,10 @@ def main():
     parser.add_argument("--lidar-dir", type=Path, default=ENVIRONMENTAL)
     parser.add_argument("--area-file", type=Path)
     parser.add_argument("--long-extent", type=float, default=0.60, metavar="METRES")
+    parser.add_argument("--dashboard-port", type=int, help="serve the local dashboard on this port")
     args = parser.parse_args()
+    if args.dashboard_port is not None and not 1 <= args.dashboard_port <= 65535:
+        parser.error("--dashboard-port must be between 1 and 65535")
     if not 1 <= args.udp_port <= 65535:
         parser.error("--udp-port must be between 1 and 65535")
     lidar_dir = args.lidar_dir.resolve()
@@ -108,15 +119,19 @@ def main():
 
     command = [sys.executable, "-u", "lidar/lidar_test.py", "live", "--no-plot",
                "--area-file", str(area_file), "--long-extent", str(args.long_extent), "--json"]
+    dashboard_server = (serve_dashboard(args.dashboard_port) if args.dashboard_port
+                        else nullcontext())
     try:
-        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+        with dashboard_server as dashboard, socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+            if dashboard is not None:
+                print(f"Dashboard at http://127.0.0.1:{args.dashboard_port}", file=sys.stderr)
             sock.bind(("0.0.0.0", args.udp_port))
             with subprocess.Popen(command, cwd=lidar_dir, stdout=subprocess.PIPE,
                                   start_new_session=True) as lidar:
                 print(f"LiDAR starting. Listening for wearable on UDP {args.udp_port}.",
                       file=sys.stderr, flush=True)
                 try:
-                    forward_streams(sock, lidar)
+                    forward_streams(sock, lidar, dashboard)
                 finally:
                     if lidar.poll() is None:
                         lidar.send_signal(signal.SIGINT)

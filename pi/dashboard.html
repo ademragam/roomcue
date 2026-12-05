@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thermalguard</title>
+<style>
+  :root {
+    color-scheme: light;
+    font: 16px system-ui, sans-serif;
+    color: #17243b;
+    background: #e9eef6;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  [hidden] { display: none !important; }
+
+  .screen {
+    min-height: 100dvh;
+    max-width: 1200px;
+    margin: auto;
+    padding: 22px 36px 16px;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 18px;
+  }
+
+  header, footer, .brand, .connection, .sensor {
+    display: flex;
+    align-items: center;
+  }
+
+  header, footer { justify-content: space-between; gap: 12px; }
+  header { min-height: 42px; }
+  .brand { gap: 11px; font-size: 23px; font-weight: 780; letter-spacing: -.05em; }
+  .brand-mark {
+    width: 35px;
+    height: 35px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    background: #192b47;
+    color: #d7edff;
+    font-size: 25px;
+    line-height: 1;
+  }
+  .connection {
+    gap: 8px;
+    color: #394d69;
+    background: #f9fbff;
+    border: 1px solid #d5deeb;
+    border-radius: 22px;
+    padding: 8px 13px;
+    font-size: 14px;
+    font-weight: 650;
+  }
+
+  main { display: grid; grid-template-rows: 1fr auto; gap: 16px; }
+  .monitor {
+    --panel: #132846;
+    --accent: #a6e8df;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    align-items: center;
+    min-height: 295px;
+    border-radius: 24px;
+    padding: 30px 34px;
+    background: var(--panel);
+    color: #f9fcff;
+  }
+
+  [data-mode="waiting"] .monitor { --panel: #453319; --accent: #ffda8b; }
+  [data-mode="alarm"] .monitor { --panel: #841f35; --accent: #ffd1d6; }
+  [data-mode="offline"] .monitor { --accent: #d0daeb; }
+
+  .copy { z-index: 1; }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 14px;
+    padding: 7px 12px;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    border-radius: 20px;
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  h1 { margin: 0; font-size: clamp(2.4rem, 5.2vw, 4.4rem); line-height: 1; letter-spacing: -.065em; }
+  .description { max-width: 42ch; margin: 15px 0 0; color: #e9f1fb; line-height: 1.45; }
+  button {
+    margin-top: 21px;
+    min-height: 48px;
+    padding: 10px 19px;
+    border: 0;
+    border-radius: 10px;
+    background: #fff;
+    color: #741b2f;
+    font: inherit;
+    font-weight: 750;
+    cursor: pointer;
+  }
+  button:focus-visible { outline: 3px solid #ffd1d6; outline-offset: 4px; }
+
+  .scope {
+    position: relative;
+    width: min(100%, 300px);
+    aspect-ratio: 1;
+    justify-self: center;
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+    border-radius: 50%;
+    background:
+      linear-gradient(90deg, transparent calc(50% - .5px), #ffffff24 50%, transparent calc(50% + .5px)),
+      linear-gradient(transparent calc(50% - .5px), #ffffff24 50%, transparent calc(50% + .5px)),
+      repeating-radial-gradient(circle, transparent 0 31px, #ffffff35 32px 33px, transparent 34px 43px);
+  }
+  .scope::before {
+    content: "";
+    position: absolute;
+    inset: 9%;
+    border: 1px dashed #ffffff47;
+    border-radius: inherit;
+  }
+  .scope-point { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+  .scope-point:first-child { top: 16%; left: 67%; }
+  .scope-point:nth-child(2) { bottom: 23%; left: 18%; }
+  .scope-center {
+    display: grid;
+    place-items: center;
+    width: 70px;
+    height: 70px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    background: var(--panel);
+    font-size: 34px;
+    font-weight: 700;
+  }
+
+  .sensors {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid #d5deeb;
+    border-radius: 16px;
+    background: #f9fbff;
+  }
+  .sensor { gap: 12px; padding: 17px 19px; }
+  .sensor + .sensor { border-left: 1px solid #d5deeb; }
+  .sensor-icon {
+    width: 38px;
+    height: 38px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: #e7eefb;
+    color: #234576;
+    font-size: 22px;
+  }
+  .sensor strong { display: block; font-size: 17px; }
+  .sensor small { color: #4a5d79; font-size: 13px; }
+  .sensor-state {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #495c76;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .sensor-state[data-live="true"], .connection[data-live="true"] { color: #12684f; }
+  footer { color: #445674; font-size: 13px; }
+  footer strong { letter-spacing: -.02em; }
+
+  @media (max-width: 620px) {
+    .screen { padding: 15px; }
+    .monitor { grid-template-columns: 1fr; padding: 24px; }
+    .scope { position: absolute; width: 220px; right: -85px; opacity: .2; }
+    .sensors { grid-template-columns: 1fr; }
+    .sensor + .sensor { border-left: 0; border-top: 1px solid #d5deeb; }
+  }
+</style>
+</head>
+<body data-mode="offline">
+<div class="screen">
+  <header>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">⌁</span>Thermalguard</div>
+    <div class="connection" id="connection"><span class="dot" aria-hidden="true"></span><span id="connection-label">Pi wird verbunden</span></div>
+  </header>
+  <main>
+    <section class="monitor" aria-labelledby="headline">
+      <div class="copy">
+        <div class="status" role="status" aria-atomic="true">
+          <span class="tag"><span class="dot" aria-hidden="true"></span><span id="level">Verbindung</span></span>
+          <h1 id="headline">Warte auf den Pi</h1>
+          <p class="description" id="description">Der Sensorstatus erscheint, sobald die Live-Fusion läuft.</p>
+        </div>
+        <button id="acknowledge" type="button" hidden>Alarm quittieren</button>
+      </div>
+      <div class="scope" aria-hidden="true">
+        <span class="scope-point"></span><span class="scope-point"></span>
+        <span class="scope-center" id="scope-center">–</span>
+      </div>
+    </section>
+    <section class="sensors" aria-label="Sensorstatus">
+      <div class="sensor">
+        <span class="sensor-icon" aria-hidden="true">⌁</span>
+        <div><strong>Wearable</strong><small>Beschleunigung per WLAN</small></div>
+        <span class="sensor-state" id="wearable"><span class="dot" aria-hidden="true"></span><span>Kein Signal</span></span>
+      </div>
+      <div class="sensor">
+        <span class="sensor-icon" aria-hidden="true">◎</span>
+        <div><strong>LiDAR</strong><small>Raumbewegung</small></div>
+        <span class="sensor-state" id="lidar"><span class="dot" aria-hidden="true"></span><span>Kein Signal</span></span>
+      </div>
+    </section>
+  </main>
+  <footer><strong>Team Chronex</strong><span>Hackathon-Prototyp</span></footer>
+</div>
+<script>
+  const byId = id => document.getElementById(id);
+  const acknowledgeButton = byId("acknowledge");
+  const modes = {
+    offline: ["Verbindung", "Warte auf den Pi", "Der Sensorstatus erscheint, sobald die Live-Fusion läuft.", "–"],
+    missing: ["Sensorstatus", "Warte auf Signale", "Sobald beide Sensoren Daten liefern, startet die Überwachung.", "–"],
+    ready: ["Überwachung", "System bereit", "Wearable und LiDAR liefern Live-Daten.", "✓"],
+    waiting: ["Bewegung", "Bewegung erkannt", "Warte auf einen passenden LiDAR-Hinweis.", "⌁"],
+    alarm: ["Alarm", "Sturzverdacht", "Bitte vor Ort nachsehen.", "!"],
+  };
+  let status = null;
+  let latestAlarm = null;
+  let acknowledged = localStorage.getItem("thermalguard-acknowledged");
+
+  function setText(element, text) {
+    if (element.textContent !== text) element.textContent = text;
+  }
+
+  function render() {
+    const alarm = latestAlarm && latestAlarm !== acknowledged;
+    let mode = "offline";
+    if (alarm) mode = "alarm";
+    else if (status) {
+      mode = status.waiting ? "waiting" : status.wearable && status.lidar ? "ready" : "missing";
+    }
+    const [level, title, description, glyph] = modes[mode];
+    document.body.dataset.mode = mode;
+    setText(byId("level"), level);
+    setText(byId("headline"), title);
+    setText(byId("description"), description);
+    setText(byId("scope-center"), glyph);
+    acknowledgeButton.hidden = !alarm;
+    byId("connection").dataset.live = Boolean(status);
+    setText(byId("connection-label"), status ? "Pi verbunden" : "Pi getrennt");
+    for (const id of ["wearable", "lidar"]) {
+      const row = byId(id);
+      const live = Boolean(status?.[id]);
+      row.dataset.live = live;
+      setText(row.lastElementChild, live ? "Aktiv" : "Kein Signal");
+    }
+  }
+
+  acknowledgeButton.addEventListener("click", () => {
+    acknowledged = latestAlarm;
+    localStorage.setItem("thermalguard-acknowledged", acknowledged);
+    render();
+  });
+
+  async function poll() {
+    try {
+      const response = await fetch("/status", { signal: AbortSignal.timeout(2000) });
+      if (!response.ok) throw new Error("Status unavailable");
+      status = await response.json();
+      if (status.alarm) latestAlarm = status.alarm;
+    } catch {
+      status = null;
+    }
+    render();
+    setTimeout(poll, 250);
+  }
+  poll();
+</script>
+</body>
+</html>
