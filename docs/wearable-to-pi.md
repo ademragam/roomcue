@@ -62,5 +62,5 @@ so direct integration cannot provide reliable velocity during wrist rotation.
 ## Compatibility
 
 This six-column CSV replaces the previous fourteen-column motion-feature CSV.
-Consumers must use the current header; do not parse old column indices. No Pi
-parser exists in this repository yet.
+Consumers must use the current six-column format. For recording instructions
+and the additional Pi timestamp fields, see [the Pi README](../pi/README.md).
