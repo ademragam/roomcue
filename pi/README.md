@@ -72,7 +72,7 @@ Open `http://127.0.0.1:8080` in Chromium on the Pi and switch to full
 screen. The dashboard fits the 1024 × 600 Waveshare touchscreen.
 It shows each sensor's status, highlights motion while fusion is waiting for
 a LiDAR hint, and shows a red alarm when fusion emits `Sturzverdacht`.
-Tap **Alarm quittieren** to clear that event on this browser. A new event
+Tap **Alarm abbrechen** to clear that event on this browser. A new event
 raises a new alarm. The dashboard listens on the Pi's loopback interface.
 Audio and notifications are planned.
 
