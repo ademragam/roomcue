@@ -81,3 +81,6 @@ Each track folder has its own README.
   affects (Track 1, Track 2, or the shared Pi), and how it was tested or run.
   Note any follow-up work or known limitations.
 - Keep descriptions concise and in English.
+- After a pull request is merged or closed, delete its source branch on GitHub
+  and locally. Preserve any unmerged work before deleting a branch from a
+  closed, unmerged pull request.
