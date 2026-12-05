@@ -1,0 +1,434 @@
+######## Scenario nominal: estimated dimensions
+== Derived dimensions (mm)
+  case outside       50.9 x 56.6 x 35.4 (along forearm x across wrist x height, lid on)
+  with strap tabs    50.9 x 67.8 (tabs 28.0 wide, 5.6 long)
+  inside             46.9 x 52.6 x 31.4
+
+  == Assembled height (mm)
+  Floor                                                          2.00
+  Under the Nano: header + straight Dupont + wire bend + floor clearance 23.00 (incl. 2.0 spare)
+  Nano PCB + tallest top part                                    5.10
+  Wall height (set by)                                           33.35 (largest USB-C plug + clearance)
+  Lid                                                            2.00
+  Total case height                                              35.35
+  On the wrist with the strap under the case                     37.85
+  Lowest Dupont bend zone above floor top                        2.00
+
+  == Gravity plug and cable (mm)
+  Plug 9.9 w x 4.5 h x 6.0 long, offset                          +0.0
+  Tightest: gravity_corridor to base:nano_ledge_in_0             1.50
+  Tightest: gravity_corridor to dupont_pin2                      2.49
+  Tightest: gravity_plug to base:floor                           3.60
+
+  == USB-C (mm)
+  Plug assumed 12.35 x 6.50; notch width / each side             20.0 / 3.83
+  Plug bottom above notch bottom                                 1.75
+  Plug top below lid underside                                   1.75
+  Nearest case or lid material to the seated plug                1.62 (lid:nano_finger_00)
+  Overmold face to PCB end edge when seated                      0.00 (receptacle overhang)
+
+  == Strap slots (mm)
+  Slot (across x along) / strap                                  3.10 x 23.00 / 2.50 x 22.00
+== Drop-in assembly (sensor first, then the Nano; each lowered straight down, connectors plugged)
+  LIS2DH with Gravity plug (first)         clear
+  Nano with Dupont leads (second)          clear
+== Contacts and close calls
+  [CLOSE] nano_pcb vs usb_plug: gap 0.00
+  [CLOSE] nano_usb_receptacle vs usb_plug: gap 0.00
+  [band] base:nano_ledge_in_0 vs nano_bottom_parts: touches only the free band ([unverified])
+  [band] base:nano_ledge_in_1 vs nano_bottom_parts: touches only the free band ([unverified])
+  [band] base:nano_ledge_out_0 vs nano_bottom_parts: touches only the free band ([unverified])
+  [band] base:nano_ledge_out_1 vs nano_bottom_parts: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_00 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_00 vs sen_bottom_strip_x: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_01 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_01 vs sen_bottom_strip_x: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_10 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_10 vs sen_bottom_strip_x: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_11 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_11 vs sen_bottom_strip_x: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_00 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_00 vs sen_bottom_strip_y: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_01 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_01 vs sen_bottom_strip_y: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_10 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_10 vs sen_bottom_strip_y: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_11 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_11 vs sen_bottom_strip_y: touches only the free band ([unverified])
+  [band] lid:nano_finger_00 vs nano_top_parts: touches only the free band ([unverified])
+  [band] lid:nano_finger_01 vs nano_top_parts: touches only the free band ([unverified])
+  [band] lid:nano_finger_10 vs nano_top_parts: touches only the free band ([unverified])
+  [band] lid:nano_finger_11 vs nano_top_parts: touches only the free band ([unverified])
+  [band] lid:sen_finger_post_x_00 vs sen_top_strip_y: touches only the free band ([unverified])
+  [band] lid:sen_finger_post_x_10 vs sen_top_strip_y: touches only the free band ([unverified])
+  [band] lid:sen_finger_post_y_0 vs sen_top_strip_x: touches only the free band ([unverified])
+  [band] lid:sen_finger_post_y_1 vs sen_top_strip_x: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_00 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_00 vs sen_top_strip_x: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_01 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_01 vs sen_top_strip_x: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_10 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_10 vs sen_top_strip_x: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_11 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_11 vs sen_top_strip_x: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_00 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_00 vs sen_top_strip_y: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_01 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_01 vs sen_top_strip_y: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_10 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_10 vs sen_top_strip_y: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_11 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_11 vs sen_top_strip_y: touches only the free band ([unverified])
+  [contact] base:nano_ledge_in_0 vs nano_pcb: retains PCB (gap 0.00)
+  [contact] base:nano_ledge_in_1 vs nano_pcb: retains PCB (gap 0.00)
+  [contact] base:nano_ledge_out_0 vs nano_pcb: retains PCB (gap 0.00)
+  [contact] base:nano_ledge_out_1 vs nano_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_x_00 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_x_01 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_x_10 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_x_11 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_y_00 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_y_01 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_y_10 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_y_11 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] lid:sen_finger_post_x_00 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_post_x_10 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_post_y_0 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_post_y_1 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_x_00 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_x_01 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_x_10 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_x_11 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_y_00 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_y_01 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_y_10 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_y_11 vs sen_pcb: retains PCB (gap 0.10)
+  [rests] base:floor vs gravity_corridor: cable may lie on the floor
+  [rests] base:floor vs gravity_route: cable may lie on the floor
+  [rests] base:tab_nano_side vs strap_over_bar_nano_side: strap lies on the tab bar
+  [rests] base:tab_sensor_side vs strap_over_bar_sensor_side: strap lies on the tab bar
+== Result
+  pass: no interference, Gravity clearance >= grav_margin, drop-in clear
+
+######## Scenario large_plus3: larger Gravity plug shifted +3 mm, cable 2.5 mm, USB-C plug 15 x 8 mm
+
+  == Assembled height (mm)
+  Floor                                                          2.00
+  Under the Nano: header + straight Dupont + wire bend + floor clearance 23.00 (incl. 2.0 spare)
+  Nano PCB + tallest top part                                    5.10
+  Wall height (set by)                                           33.35 (largest USB-C plug + clearance)
+  Lid                                                            2.00
+  Total case height                                              35.35
+  On the wrist with the strap under the case                     37.85
+  Lowest Dupont bend zone above floor top                        2.00
+
+  == Gravity plug and cable (mm)
+  Plug 12.0 w x 6.0 h x 8.0 long, offset                         +3.0
+  Tightest: gravity_plug to base:sen_stop_x_01                   1.10
+  Tightest: gravity_plug to lid:sen_finger_y_01                  1.10
+  Tightest: gravity_corridor to base:nano_ledge_in_0             1.50
+
+  == USB-C (mm)
+  Plug assumed 15.00 x 8.00; notch width / each side             20.0 / 2.50
+  Plug bottom above notch bottom                                 1.00
+  Plug top below lid underside                                   1.00
+  Nearest case or lid material to the seated plug                0.30 (lid:nano_finger_00)
+  Overmold face to PCB end edge when seated                      0.00 (receptacle overhang)
+
+  == Strap slots (mm)
+  Slot (across x along) / strap                                  3.10 x 23.00 / 2.50 x 22.00
+== Drop-in assembly (sensor first, then the Nano; each lowered straight down, connectors plugged)
+  LIS2DH with Gravity plug (first)         clear
+  Nano with Dupont leads (second)          clear
+== Contacts and close calls
+  [CLOSE] nano_pcb vs usb_plug: gap 0.00
+  [CLOSE] nano_usb_receptacle vs usb_plug: gap 0.00
+  [band] base:nano_ledge_in_0 vs nano_bottom_parts: touches only the free band ([unverified])
+  [band] base:nano_ledge_in_1 vs nano_bottom_parts: touches only the free band ([unverified])
+  [band] base:nano_ledge_out_0 vs nano_bottom_parts: touches only the free band ([unverified])
+  [band] base:nano_ledge_out_1 vs nano_bottom_parts: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_00 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_00 vs sen_bottom_strip_x: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_01 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_01 vs sen_bottom_strip_x: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_10 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_10 vs sen_bottom_strip_x: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_11 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_11 vs sen_bottom_strip_x: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_00 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_00 vs sen_bottom_strip_y: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_01 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_01 vs sen_bottom_strip_y: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_10 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_10 vs sen_bottom_strip_y: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_11 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_11 vs sen_bottom_strip_y: touches only the free band ([unverified])
+  [band] lid:nano_finger_00 vs nano_top_parts: touches only the free band ([unverified])
+  [band] lid:nano_finger_01 vs nano_top_parts: touches only the free band ([unverified])
+  [band] lid:nano_finger_10 vs nano_top_parts: touches only the free band ([unverified])
+  [band] lid:nano_finger_11 vs nano_top_parts: touches only the free band ([unverified])
+  [band] lid:sen_finger_post_x_00 vs sen_top_strip_y: touches only the free band ([unverified])
+  [band] lid:sen_finger_post_x_10 vs sen_top_strip_y: touches only the free band ([unverified])
+  [band] lid:sen_finger_post_y_0 vs sen_top_strip_x: touches only the free band ([unverified])
+  [band] lid:sen_finger_post_y_1 vs sen_top_strip_x: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_00 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_00 vs sen_top_strip_x: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_01 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_01 vs sen_top_strip_x: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_10 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_10 vs sen_top_strip_x: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_11 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_11 vs sen_top_strip_x: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_00 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_00 vs sen_top_strip_y: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_01 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_01 vs sen_top_strip_y: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_10 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_10 vs sen_top_strip_y: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_11 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_11 vs sen_top_strip_y: touches only the free band ([unverified])
+  [contact] base:nano_ledge_in_0 vs nano_pcb: retains PCB (gap 0.00)
+  [contact] base:nano_ledge_in_1 vs nano_pcb: retains PCB (gap 0.00)
+  [contact] base:nano_ledge_out_0 vs nano_pcb: retains PCB (gap 0.00)
+  [contact] base:nano_ledge_out_1 vs nano_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_x_00 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_x_01 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_x_10 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_x_11 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_y_00 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_y_01 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_y_10 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_y_11 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] lid:sen_finger_post_x_00 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_post_x_10 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_post_y_0 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_post_y_1 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_x_00 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_x_01 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_x_10 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_x_11 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_y_00 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_y_01 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_y_10 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_y_11 vs sen_pcb: retains PCB (gap 0.10)
+  [rests] base:floor vs gravity_corridor: cable may lie on the floor
+  [rests] base:floor vs gravity_route: cable may lie on the floor
+  [rests] base:tab_nano_side vs strap_over_bar_nano_side: strap lies on the tab bar
+  [rests] base:tab_sensor_side vs strap_over_bar_sensor_side: strap lies on the tab bar
+== Result
+  pass: no interference, Gravity clearance >= grav_margin, drop-in clear
+
+######## Scenario large_minus3: larger Gravity plug shifted -3 mm, cable 2.5 mm, USB-C plug 15 x 8 mm
+
+  == Assembled height (mm)
+  Floor                                                          2.00
+  Under the Nano: header + straight Dupont + wire bend + floor clearance 23.00 (incl. 2.0 spare)
+  Nano PCB + tallest top part                                    5.10
+  Wall height (set by)                                           33.35 (largest USB-C plug + clearance)
+  Lid                                                            2.00
+  Total case height                                              35.35
+  On the wrist with the strap under the case                     37.85
+  Lowest Dupont bend zone above floor top                        2.00
+
+  == Gravity plug and cable (mm)
+  Plug 12.0 w x 6.0 h x 8.0 long, offset                         -3.0
+  Tightest: gravity_plug to base:sen_stop_x_00                   1.10
+  Tightest: gravity_plug to lid:sen_finger_post_x_00             1.10
+  Tightest: gravity_plug to lid:sen_finger_y_00                  1.10
+
+  == USB-C (mm)
+  Plug assumed 15.00 x 8.00; notch width / each side             20.0 / 2.50
+  Plug bottom above notch bottom                                 1.00
+  Plug top below lid underside                                   1.00
+  Nearest case or lid material to the seated plug                0.30 (lid:nano_finger_00)
+  Overmold face to PCB end edge when seated                      0.00 (receptacle overhang)
+
+  == Strap slots (mm)
+  Slot (across x along) / strap                                  3.10 x 23.00 / 2.50 x 22.00
+== Drop-in assembly (sensor first, then the Nano; each lowered straight down, connectors plugged)
+  LIS2DH with Gravity plug (first)         clear
+  Nano with Dupont leads (second)          clear
+== Contacts and close calls
+  [CLOSE] nano_pcb vs usb_plug: gap 0.00
+  [CLOSE] nano_usb_receptacle vs usb_plug: gap 0.00
+  [band] base:nano_ledge_in_0 vs nano_bottom_parts: touches only the free band ([unverified])
+  [band] base:nano_ledge_in_1 vs nano_bottom_parts: touches only the free band ([unverified])
+  [band] base:nano_ledge_out_0 vs nano_bottom_parts: touches only the free band ([unverified])
+  [band] base:nano_ledge_out_1 vs nano_bottom_parts: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_00 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_00 vs sen_bottom_strip_x: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_01 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_01 vs sen_bottom_strip_x: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_10 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_10 vs sen_bottom_strip_x: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_11 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_11 vs sen_bottom_strip_x: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_00 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_00 vs sen_bottom_strip_y: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_01 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_01 vs sen_bottom_strip_y: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_10 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_10 vs sen_bottom_strip_y: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_11 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_11 vs sen_bottom_strip_y: touches only the free band ([unverified])
+  [band] lid:nano_finger_00 vs nano_top_parts: touches only the free band ([unverified])
+  [band] lid:nano_finger_01 vs nano_top_parts: touches only the free band ([unverified])
+  [band] lid:nano_finger_10 vs nano_top_parts: touches only the free band ([unverified])
+  [band] lid:nano_finger_11 vs nano_top_parts: touches only the free band ([unverified])
+  [band] lid:sen_finger_post_x_00 vs sen_top_strip_y: touches only the free band ([unverified])
+  [band] lid:sen_finger_post_x_10 vs sen_top_strip_y: touches only the free band ([unverified])
+  [band] lid:sen_finger_post_y_0 vs sen_top_strip_x: touches only the free band ([unverified])
+  [band] lid:sen_finger_post_y_1 vs sen_top_strip_x: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_00 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_00 vs sen_top_strip_x: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_01 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_01 vs sen_top_strip_x: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_10 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_10 vs sen_top_strip_x: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_11 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_11 vs sen_top_strip_x: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_00 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_00 vs sen_top_strip_y: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_01 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_01 vs sen_top_strip_y: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_10 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_10 vs sen_top_strip_y: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_11 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_11 vs sen_top_strip_y: touches only the free band ([unverified])
+  [contact] base:nano_ledge_in_0 vs nano_pcb: retains PCB (gap 0.00)
+  [contact] base:nano_ledge_in_1 vs nano_pcb: retains PCB (gap 0.00)
+  [contact] base:nano_ledge_out_0 vs nano_pcb: retains PCB (gap 0.00)
+  [contact] base:nano_ledge_out_1 vs nano_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_x_00 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_x_01 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_x_10 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_x_11 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_y_00 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_y_01 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_y_10 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_y_11 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] lid:sen_finger_post_x_00 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_post_x_10 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_post_y_0 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_post_y_1 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_x_00 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_x_01 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_x_10 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_x_11 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_y_00 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_y_01 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_y_10 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_y_11 vs sen_pcb: retains PCB (gap 0.10)
+  [rests] base:floor vs gravity_corridor: cable may lie on the floor
+  [rests] base:floor vs gravity_route: cable may lie on the floor
+  [rests] base:tab_nano_side vs strap_over_bar_nano_side: strap lies on the tab bar
+  [rests] base:tab_sensor_side vs strap_over_bar_sensor_side: strap lies on the tab bar
+== Result
+  pass: no interference, Gravity clearance >= grav_margin, drop-in clear
+
+######## Scenario usb_proud: USB-C receptacle 1 mm proud of the board edge, USB-C plug 15 x 8 mm
+
+  == Assembled height (mm)
+  Floor                                                          2.00
+  Under the Nano: header + straight Dupont + wire bend + floor clearance 23.00 (incl. 2.0 spare)
+  Nano PCB + tallest top part                                    5.10
+  Wall height (set by)                                           33.35 (largest USB-C plug + clearance)
+  Lid                                                            2.00
+  Total case height                                              35.35
+  On the wrist with the strap under the case                     37.85
+  Lowest Dupont bend zone above floor top                        2.00
+
+  == Gravity plug and cable (mm)
+  Plug 9.9 w x 4.5 h x 6.0 long, offset                          +0.0
+  Tightest: gravity_corridor to base:nano_ledge_in_0             1.50
+  Tightest: gravity_corridor to dupont_pin2                      2.49
+  Tightest: gravity_plug to base:floor                           3.60
+
+  == USB-C (mm)
+  Plug assumed 15.00 x 8.00; notch width / each side             20.0 / 2.50
+  Plug bottom above notch bottom                                 1.00
+  Plug top below lid underside                                   1.00
+  Nearest case or lid material to the seated plug                1.00 (base:wall_elbow)
+  Overmold face to PCB end edge when seated                      1.00 (receptacle overhang)
+
+  == Strap slots (mm)
+  Slot (across x along) / strap                                  3.10 x 23.00 / 2.50 x 22.00
+== Drop-in assembly (sensor first, then the Nano; each lowered straight down, connectors plugged)
+  LIS2DH with Gravity plug (first)         clear
+  Nano with Dupont leads (second)          clear
+== Contacts and close calls
+  [CLOSE] nano_usb_receptacle vs usb_plug: gap 0.00
+  [band] base:nano_ledge_in_0 vs nano_bottom_parts: touches only the free band ([unverified])
+  [band] base:nano_ledge_in_1 vs nano_bottom_parts: touches only the free band ([unverified])
+  [band] base:nano_ledge_out_0 vs nano_bottom_parts: touches only the free band ([unverified])
+  [band] base:nano_ledge_out_1 vs nano_bottom_parts: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_00 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_00 vs sen_bottom_strip_x: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_01 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_01 vs sen_bottom_strip_x: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_10 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_10 vs sen_bottom_strip_x: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_11 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_x_11 vs sen_bottom_strip_x: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_00 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_00 vs sen_bottom_strip_y: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_01 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_01 vs sen_bottom_strip_y: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_10 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_10 vs sen_bottom_strip_y: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_11 vs sen_bottom_centre: touches only the free band ([unverified])
+  [band] base:sen_ledge_y_11 vs sen_bottom_strip_y: touches only the free band ([unverified])
+  [band] lid:nano_finger_00 vs nano_top_parts: touches only the free band ([unverified])
+  [band] lid:nano_finger_01 vs nano_top_parts: touches only the free band ([unverified])
+  [band] lid:nano_finger_10 vs nano_top_parts: touches only the free band ([unverified])
+  [band] lid:nano_finger_11 vs nano_top_parts: touches only the free band ([unverified])
+  [band] lid:sen_finger_post_x_00 vs sen_top_strip_y: touches only the free band ([unverified])
+  [band] lid:sen_finger_post_x_10 vs sen_top_strip_y: touches only the free band ([unverified])
+  [band] lid:sen_finger_post_y_0 vs sen_top_strip_x: touches only the free band ([unverified])
+  [band] lid:sen_finger_post_y_1 vs sen_top_strip_x: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_00 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_00 vs sen_top_strip_x: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_01 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_01 vs sen_top_strip_x: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_10 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_10 vs sen_top_strip_x: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_11 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_x_11 vs sen_top_strip_x: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_00 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_00 vs sen_top_strip_y: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_01 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_01 vs sen_top_strip_y: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_10 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_10 vs sen_top_strip_y: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_11 vs sen_top_centre: touches only the free band ([unverified])
+  [band] lid:sen_finger_y_11 vs sen_top_strip_y: touches only the free band ([unverified])
+  [contact] base:nano_ledge_in_0 vs nano_pcb: retains PCB (gap 0.00)
+  [contact] base:nano_ledge_in_1 vs nano_pcb: retains PCB (gap 0.00)
+  [contact] base:nano_ledge_out_0 vs nano_pcb: retains PCB (gap 0.00)
+  [contact] base:nano_ledge_out_1 vs nano_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_x_00 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_x_01 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_x_10 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_x_11 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_y_00 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_y_01 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_y_10 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] base:sen_ledge_y_11 vs sen_pcb: retains PCB (gap 0.00)
+  [contact] lid:sen_finger_post_x_00 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_post_x_10 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_post_y_0 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_post_y_1 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_x_00 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_x_01 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_x_10 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_x_11 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_y_00 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_y_01 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_y_10 vs sen_pcb: retains PCB (gap 0.10)
+  [contact] lid:sen_finger_y_11 vs sen_pcb: retains PCB (gap 0.10)
+  [rests] base:floor vs gravity_corridor: cable may lie on the floor
+  [rests] base:floor vs gravity_route: cable may lie on the floor
+  [rests] base:tab_nano_side vs strap_over_bar_nano_side: strap lies on the tab bar
+  [rests] base:tab_sensor_side vs strap_over_bar_sensor_side: strap lies on the tab bar
+== Result
+  pass: no interference, Gravity clearance >= grav_margin, drop-in clear
