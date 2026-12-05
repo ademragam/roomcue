@@ -35,6 +35,19 @@ upload returns `LIBUSB_ERROR_PIPE`, double-press RESET and retry. Firmware
 waits for the USB serial connection before scanning. Compile-time assertions
 check the conversion at +/-1 g and both signed full-scale limits.
 
+When opening the whole repository in VS Code, generate the IntelliSense
+compilation database from the repository root:
+
+```sh
+pio run --project-dir wearable --target compiledb
+```
+
+The root `.vscode/settings.json` uses this database to resolve Arduino headers
+with the actual compiler flags. Regenerate it after changing PlatformIO
+configuration or switching machines. The generated file contains local paths
+and is ignored by Git. If stale error marks remain, run **C/C++: Reset
+IntelliSense Database** from the VS Code command palette.
+
 ## Live output
 
 Diagnostics start with `#`. The CSV header and sample rows are:
