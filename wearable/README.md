@@ -142,7 +142,9 @@ They do not establish actual WLAN reachability or receiver performance.
    later fusion, not fall-detection accuracy.
 
 Powerbank boot, real reconnect, Pi reception/rate, and joint recording are
-pending. No new firmware was flashed during laptop development.
+pending. After owner-authorized upload, the Nano produced 507 valid USB
+samples in 10 seconds and joined Wi-Fi with a valid IPv4 address. This does
+not establish reception on the Pi.
 
 ## Live output
 

@@ -105,7 +105,7 @@ The earlier fourteen-column motion-feature stream is obsolete. See
 post-handover acceptance checklist, and [the Pi README](../pi/README.md) for
 USB recording and additional host timestamp fields.
 
-Laptop firmware builds and mock transport/reconnection checks passed. Real
-Powerbank boot, UDP reception/rate, Wi-Fi outage recovery, and joint Pi/LiDAR
-recording are pending Nano handover. No shared hardware was flashed for this
-change.
+Laptop firmware builds and mock transport/reconnection checks passed. After
+owner-authorized upload, live USB samples and Wi-Fi association with a valid
+IPv4 address were verified on the Nano. Powerbank boot, UDP reception/rate,
+Wi-Fi outage recovery, and joint Pi/LiDAR recording remain pending.
