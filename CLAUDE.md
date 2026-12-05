@@ -43,6 +43,7 @@ Each track folder has its own README.
 - Document stream interfaces, including data formats, units, and what each
   timestamp represents, including its clock source and time basis.
 - Add only build and test commands that can be verified from the repository.
+  No build or test commands are currently established in this repository.
 - Treat this as a hackathon prototype. Do not claim validated fall-detection
   accuracy.
 
