@@ -1,8 +1,8 @@
 # Environmental — Track 1
 
-Environmental sensing for Thermalguard. A Raythink EX100 thermal camera provides
-thermal images and a LiDAR sensor provides spatial data. The goal is to estimate
-a person's location and infer their posture. Thermal data stays on the device.
+RoomCue uses LiDAR to estimate a person's location and infer their posture.
+Thermal sensing with a Raythink EX100 is planned, with thermal data staying
+on the device.
 
 This is a hackathon prototype; fall-detection accuracy has not been validated.
 

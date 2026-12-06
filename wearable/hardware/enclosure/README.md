@@ -1,4 +1,4 @@
-# Thermalguard wrist enclosure v1
+# RoomCue wrist enclosure v1
 
 Track 2 enclosure for the Arduino Nano ESP32 and DFRobot SEN0224 (LIS2DH).
 This package contains the supplied parametric CAD, printable meshes, and

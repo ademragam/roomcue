@@ -1,9 +1,9 @@
 # Pi — Shared fusion
 
-Runs on the shared Raspberry Pi 5. Receives both sensor streams
-([`../wearable/`](../wearable/) and [`../environmental/`](../environmental/)),
-time-aligns them, combines the signals to flag a suspected fall locally, and
-passes the result to the dashboard, alarm, and notification components.
+RoomCue combines the [wearable](../wearable/) and [LiDAR](../environmental/)
+streams on the shared Raspberry Pi 5. It aligns the streams using the Pi's
+clock, flags a suspected fall locally, and can report it on the dashboard
+or through the GPIO alarm. Notifications are planned.
 
 Start with a simple rule-based baseline. Machine learning is a planned
 extension. This is a hackathon prototype; fall-detection accuracy has not been
