@@ -7,175 +7,161 @@
 </p>
 
 <p align="center">
-  <strong>A local fall-detection prototype by Team Chronex, built at KA:IGNITE.</strong><br />
-  Designed to combine environmental sensing and wrist motion on a Raspberry Pi 5.
+  <strong>Team Chronex · KA:IGNITE 2026 · Edge AI</strong><br />
+  A Raspberry Pi 5 combines room-scale LiDAR and wrist motion to flag a possible fall locally.
 </p>
 
 <p align="center">
-  <a href="#the-idea">The idea</a> ·
-  <a href="#how-it-fits-together">Architecture</a> ·
-  <a href="#what-works-today">Project status</a> ·
+  <a href="#hackathon-results">Results</a> ·
+  <a href="#how-it-works">Architecture</a> ·
   <a href="#try-it">Get started</a> ·
-  <a href="#the-team">Team</a>
+  <a href="#project-guides">Project guides</a>
 </p>
 
----
+## Project status
 
-## The idea
+| Available | What it does |
+| --- | --- |
+| [Rule-based demo on `main`](pi/README.md#run-live-fusion-on-the-pi) | Combines wrist motion and a LiDAR cue on the Pi. Shows alerts in the terminal and local touchscreen dashboard, with optional GPIO tone or spoken audio. |
+| [LiDAR geometry · draft #24](https://github.com/ademragam/roomcue/pull/24) | Adds cluster extent and stillness to the live JSON stream. |
+| [On-device ML and replay · draft #25](https://github.com/ademragam/roomcue/pull/25) | Runs a small logistic-regression model alongside the demo. Shadow mode displays a lying-pattern score while the rule-based path handles alerts. The branch includes the LiDAR change and a recording replay. |
+| [Hackathon handoff · draft #23](https://github.com/ademragam/roomcue/pull/23) | Documents the hardware setup, evaluation, demo runbook and pitch figures. |
 
-A wrist sensor can capture sudden motion. A room sensor can add context about
-position, visible body extent and stillness. RoomCue explores how those
-signals can support a local **suspected-fall** alert.
+The prototype processes both streams on the Pi. The Nano and Pi communicate
+over a local WLAN, and the dashboard runs in the Pi browser. Raythink EX100
+thermal input and external notifications are planned.
 
-Processing is designed to run on the Raspberry Pi, with thermal data staying
-on the device. Sensor operation and the demo fusion rules do not require a
-cloud service. Thermal-camera integration is still planned.
+## Hackathon results
 
-> **Hackathon prototype.** The thresholds are experimental and fall-detection
-> accuracy has not been validated. The Pi reports live demo alerts in the
-> terminal and on the optional touchscreen dashboard. It can also play a
-> short GPIO tone or a local voice alert. Notifications are planned.
+**Live Pi trial, 6 December 2026.** The dashboard showed **Fall pattern**
+after about **4 s** in a controlled back-lying trial and **3 s** in a
+side-lying trial. A standing check showed **0%**. The rule-based alert fired
+in **2 of 3** trials with a deliberate wrist trigger, about **7 s** after
+the trigger in both successful trials.
 
-## How it fits together
+**On-device compute.** The model scores a two-second window every second.
+Feature extraction and scoring took **0.32 ms median** and **0.62 ms
+maximum** per window in the Pi 5 benchmark. The ML branch passed **18
+unit tests**. Replay matched the offline score in **661 of 661 windows**
+from the 23 recordings, with matching ML events in every run.
 
-The sensor tracks remain independently testable. Solid connections are used
-by the live demo. Dashed connections are planned.
+**Held-out evaluation.** The team recorded 23 controlled runs across two
+participants in one room. The table counts a positive detection when the
+first ML event began within the marked period lying on the floor.
+
+| Evaluation split | Detected within lying phase | Everyday runs with an ML event |
+| --- | ---: | ---: |
+| Held-out rounds from the first participant | 6 / 6 | 2 / 9 |
+| Separate second participant | 1 / 2 | 2 / 3 |
+
+The separate participant's other lying trial triggered before the marked
+phase. The recordings contain controlled lying, sitting and other everyday
+movements. The results describe this setup, and real-world fall detection
+remains unvalidated. The demo model was fitted to all 23 recordings. The
+held-out results above come from separately trained evaluation models.
+
+[Evaluation methods and results](https://github.com/ademragam/roomcue/blob/docs/hackathon-handoff/docs/hackathon-vault/12-ML-Serienvergleich.md) ·
+[Pitch chart](https://github.com/ademragam/roomcue/blob/docs/hackathon-handoff/docs/hackathon-vault/ml-auswertung/grafiken/vergleich-verfahren.svg)
+
+## How it works
 
 ```mermaid
 flowchart LR
-    L["RPLIDAR C1<br/>Position, extent, stillness"]
-    T["Raythink EX100<br/>Thermal input planned"]
-    W["SEN0224 / LIS2DH<br/>Nano ESP32 · 50 Hz"]
-    P["Raspberry Pi 5<br/>Fusion and terminal alert"]
-    D["Local touchscreen dashboard<br/>Optional voice alerts"]
-    O["Notifications"]
+    W["LIS2DH + Nano ESP32<br/>Wrist acceleration at 50 Hz nominal"]
+    L["Slamtec RPLIDAR C1<br/>Foreground clusters and stillness"]
+    P["Raspberry Pi 5<br/>Timestamped sensor streams"]
+    R["Rule-based fusion"]
+    M["Logistic regression<br/>Shadow mode · draft #25"]
+    D["Local touchscreen dashboard"]
+    A["Terminal and optional audio alert"]
 
-    L -- "JSON status" --> P
-    T -. "Planned" .-> P
-    W -- "WLAN UDP" --> P
-    P -- "Suspected-fall event" --> D
-    P -. "Planned" .-> O
+    W -->|WLAN UDP| P
+    L -->|USB · JSON status| P
+    P --> R
+    P --> M
+    R -->|Possible-fall alert| D
+    R --> A
+    M -->|Lying-pattern score| D
 
     classDef room fill:#E2F4EF,stroke:#39796F,color:#21453F
-    classDef wrist fill:#FFF0DB,stroke:#A86A38,color:#5C371B
+    classDef wrist fill:#FFF0DB,stroke:#A86A38,color:#5C371F
     classDef core fill:#F8E2EF,stroke:#A6537C,color:#5B2C45
-    classDef planned fill:#F1EDF5,stroke:#897894,color:#4C4057,stroke-dasharray:5 5
     class L room
     class W wrist
-    class P core
-    class T,O planned
+    class P,R,M core
 ```
 
-The wearable sends six fields: a Nano boot timestamp, three acceleration
-axes in m/s², and clipping/overrun flags. USB and UDP use the same sample.
-The live runner timestamps UDP datagrams on the Pi and uses the LiDAR JSON
-timestamps from the same Pi clock. The USB recorder also uses the Pi's
-monotonic clock. Acquisition-time alignment remains open.
+The live runner uses the Pi's monotonic clock for LiDAR scan timestamps and
+wearable packet receipt. Acquisition-time synchronization remains open.
+The demo rule pairs a rising acceleration above **3 g** with a fresh LiDAR
+cue within **8 s**. In the ML branch, three consecutive scores at or above
+**0.5** produce an experimental dashboard indication.
 
-Read the contracts: [wearable → Pi](docs/wearable-to-pi.md) and
-[LiDAR → Pi](docs/environmental-to-pi.md).
-
-## What works today
-
-| Component | In the repository | Still to verify or build |
-| :--- | :--- | :--- |
-| **Wearable · Track 2** | SEN0224/LIS2DH acceleration at nominal 50 Hz, USB CSV, WLAN UDP and mock transport tests. The Pi received samples after a powerbank restart and after a hotspot interruption. | Receive-rate/loss measurements and calibration. |
-| **LiDAR · Track 1** | Room mapping, foreground clusters, position/extent/stillness, configurable length threshold, saved test areas, JSON output and simulation. Initial joint captures reported below. | Fresh validation of the demo threshold and motion/cue timing in repeated trials. |
-| **Thermal camera · Track 1** | Raythink EX100 selected for the planned thermal input. | Camera integration has not started. |
-| **Shared Pi** | Timestamped USB recorder, live fusion of WLAN and LiDAR, terminal alerts and a [touchscreen dashboard](pi/README.md#touchscreen-dashboard). Optional audio via a GPIO tone or a browser voice alert. | Notifications. |
-| **Wrist enclosure** | Editable OpenSCAD sources, STL files and fit checks. | Physical print and hardware fit validation. |
-
-An initial [joint Pi/WLAN trial report (PR #11)](https://github.com/ademragam/thermalguard/pull/11)
-records UDP reception after a powerbank restart and paired LiDAR/wearable
-captures. A follow-up replay of a controlled lie-down and arm movement
-produced one alert 0.538 s after the wearable trigger. The live Pi trial
-produced one alert after 5.29 s. In the subsequent seated control, the team
-reported no additional alert. See the [Pi run instructions](pi/README.md).
-
-The wearable currently uses the **LIS2DH accelerometer**, replacing the earlier
-BNO055 plan. It measures acceleration including gravity; it does not provide
-fused orientation or make fall decisions on the wrist.
+Read the [wearable stream contract](docs/wearable-to-pi.md) and
+[LiDAR stream contract](docs/environmental-to-pi.md) for units and timestamp
+semantics.
 
 ## Try it
 
-Run these commands from the repository root. Each track's README covers its
-dependencies, hardware setup and additional checks.
+Run commands from the repository root. The [LiDAR setup guide](environmental/lidar/README.md#setup)
+covers the virtual environment and dependencies.
 
-### Check the fusion rules without hardware
+### Without hardware
 
-With Python **3.10+**, using only the standard library:
+With Python 3.10+:
 
 ```sh
 python3 -B -m unittest discover -s pi -p 'test_*.py'
 ```
 
-The six tests exercise motion-trigger arming, matching cues, stale streams,
-expired events, duplicate/existing hints and out-of-order inputs. This checks
-the demo logic, not detection accuracy. See the [Pi guide](pi/README.md).
-
-### Build the wearable firmware
-
-With [PlatformIO](https://platformio.org/) installed:
+After installing the LiDAR dependencies:
 
 ```sh
-pio run --project-dir wearable
+environmental/.venv/bin/python -B environmental/lidar/lidar_test.py --sim info
 ```
 
-For WLAN, copy the example without overwriting an existing local configuration:
+### On the Raspberry Pi
+
+Build and flash the firmware with [PlatformIO](https://platformio.org/).
+Copy `wearable/include/wifi_config.example.h` to the Git-ignored
+`wifi_config.h` and set the local WLAN and Pi address there. The default
+UDP port is **5005**. Follow the [wearable guide](wearable/README.md) for
+wiring and the [LiDAR guide](environmental/lidar/README.md#commands) to
+record an empty room and save the test area.
 
 ```sh
-cp -n wearable/include/wifi_config.example.h wearable/include/wifi_config.h
+environmental/.venv/bin/python -B pi/live_fusion.py --dashboard-port 8080
 ```
 
-Edit `wifi_config.h` locally with a reachable 2.4 GHz WLAN, the Pi's current
-IPv4 address and a matching UDP port. The initial port is **5005**. The local
-configuration and compiled firmware are Git-ignored; keep real credentials
-out of the example. Without a valid local configuration, USB remains available.
+Open `http://127.0.0.1:8080` on the Pi. The [Pi guide](pi/README.md#touchscreen-dashboard)
+covers the touchscreen, GPIO tone and browser audio.
 
-Follow the [wearable guide](wearable/README.md) for wiring, upload, diagnostics
-and powerbank checks. Coordinate use of the shared Nano before flashing it.
+### Try the ML draft
 
-### Explore LiDAR without a sensor
-
-Install the dependencies using the [LiDAR setup guide](environmental/lidar/README.md#setup),
-activate that environment, then run:
+Check out the [ML branch](https://github.com/ademragam/roomcue/tree/feat/pi-ml-score)
+and append `--ml-model pi/models/silentguard-logreg-20261206.json` to the
+live command. For a dashboard replay, provide a recording stem with matching
+`-lidar.jsonl` and `-wearable.csv` files.
 
 ```sh
-python3 environmental/lidar/lidar_test.py --sim info
+python3 -B pi/replay_dashboard.py /path/to/recording \
+  --dashboard-port 8080 --ml-model pi/models/silentguard-logreg-20261206.json
 ```
 
-For room mapping, live plots, saved test areas and JSON streaming, see the
-[LiDAR guide](environmental/lidar/README.md).
+Use the [ML branch's Pi guide](https://github.com/ademragam/roomcue/blob/feat/pi-ml-score/pi/README.md#optional-on-device-ml-score-shadow-mode)
+for setup and model behavior.
 
-## Find your part of the project
+## Project guides
 
-| Folder | Start here |
-| :--- | :--- |
-| [`wearable/`](wearable/) | [Firmware, wiring and WLAN setup](wearable/README.md) |
-| [`environmental/`](environmental/) | [Environmental track](environmental/README.md) and [LiDAR tools](environmental/lidar/README.md) |
-| [`pi/`](pi/) | [Recording, clocks and demo fusion](pi/README.md) |
-| [`docs/`](docs/) | [Stream formats, units and timestamp semantics](docs/README.md) |
-| [`wearable/hardware/enclosure/`](wearable/hardware/enclosure/) | [Enclosure sources, STL files and fit checks](wearable/hardware/enclosure/README.md) |
+| Area | Guide |
+| --- | --- |
+| Wearable · Track 2 | [Firmware, wiring and WLAN](wearable/README.md) |
+| Environmental · Track 1 | [LiDAR simulator, mapping and test areas](environmental/lidar/README.md) |
+| Shared Pi | [Recording, fusion, dashboard and audio](pi/README.md) |
+| Wrist enclosure | [OpenSCAD sources, STL files and fit checks](wearable/hardware/enclosure/README.md). Physical fit awaits a test print. |
+| Interfaces | [Stream formats and clocks](docs/README.md) |
+| Contributions | [Project and pull request conventions](AGENTS.md) |
 
-<details>
-<summary>See the wrist enclosure preview</summary>
-
-![Slicer preview of the RoomCue wrist enclosure](wearable/hardware/enclosure/slicer_preview.png)
-
-The enclosure is a first-print design. Dimensions and hardware fit still
-need a physical check; printing instructions are in the
-[enclosure guide](wearable/hardware/enclosure/README.md).
-
-</details>
-
-## The team
-
-Built by **Team Chronex** at **KA:IGNITE**.
-
-- [Adem](https://github.com/ademragam) — wearable sensing, Track 2.
-- [Berkan](https://github.com/BerkanG2144) — environmental sensing, Track 1.
-- Shared Raspberry Pi and stream contracts — both tracks.
-
-Work in a branch from `main`, keep each sensor track independently testable,
-and describe the scope and checks in your PR. Completed PR branches are
-deleted on GitHub and locally. See [AGENTS.md](AGENTS.md) for the project rules.
+**Team Chronex** · [Adem](https://github.com/ademragam) leads wearable sensing.
+[Berkan](https://github.com/BerkanG2144) leads environmental sensing.
+Both work on the Raspberry Pi and stream contracts.
