@@ -11,7 +11,7 @@ tags: [hackathon, silentguard, ablauf, demo, pitch]
 > ```bash
 > cd ~/thermalguard-ml && python3 -B pi/live_fusion.py --area-file environmental/lidar/area.json --dashboard-port 8080 --ml-model pi/models/silentguard-logreg-20261206.json --ml-threshold 0.6 --ml-alarm-after 15
 > ```
-> Für den Lautsprecher `--gpio-alarm` anhängen. **Seit 11:10 auf dem Pi:** 8 laute Pieptöne mit 2 kHz, etwa 5 s, **nur beim 15-s-KI-Alarm**. Der Regel-Alarm erscheint dann nur im Dashboard. Auf GitHub als [PR #31](https://github.com/ademragam/roomcue/pull/31) offen.
+> Für den Lautsprecher `--gpio-alarm` anhängen. **Seit 11:10 auf dem Pi:** 8 laute Pieptöne mit 2 kHz, etwa 5 s, **nur beim 15-s-KI-Alarm**. Der Regel-Alarm erscheint dann nur im Dashboard. Auf `main` über [PR #31](https://github.com/ademragam/roomcue/pull/31).
 >
 > **Logik:**
 > - Die KI meldet **„On floor“**, sobald 3 Fenster hintereinander ≥ 0,6 sind.
@@ -263,7 +263,7 @@ Auf dem ThinkPad heißt der Ordner `~/thermalguard-ml-score` statt `~/thermalgua
 
 **Pi (Stand 11:10):** In `~/thermalguard-ml` liegt jetzt der Stand von PR #27 plus dem neuen Ton (`02d6fe5`), einschließlich Adems Fix `6ebd4df`. Die Tests auf dem Pi laufen durch.
 
-**Ton-Änderung:** [PR #31](https://github.com/ademragam/roomcue/pull/31) `feat(pi): sound a longer, louder alarm only for a long lie` (Branch `feat/pi-louder-long-lie-alarm`), offen, Merge durch Adem. Notizen 14–16 kommen als eigener Docs-PR in die Repo-Kopie.
+**Ton-Änderung:** [PR #31](https://github.com/ademragam/roomcue/pull/31) ist in `main` gemergt. Die aktualisierten Notizen 14–16 sind in [PR #32](https://github.com/ademragam/roomcue/pull/32).
 
 ## 8. Störungen
 

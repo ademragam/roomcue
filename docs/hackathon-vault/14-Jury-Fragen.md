@@ -29,16 +29,16 @@ Sie erkennt auf dem Pi ein Liegemuster in der Bodenzone. Bleibt die erkannte Lie
 Zwei Situationen kennen wir aus dem Live-Test: lange in der Zone stehen, mit dem Handy in der Hand, an der das Armband sitzt, und auf einem Stuhl in der Zone sitzen, die Hände auf den Oberschenkeln. Das 2D-LiDAR misst keine Höhe, und das Handgelenk liegt dann ähnlich wie im Liegen. Deshalb nehmen wir Sitzmöbel aus der Bodenzone aus, genau wie Bett und Sofa. Der nächste Schritt ist ein Sensor am Rumpf.
 
 **Warum war es bei der zweiten Person schlechter?**
-Das Armband saß bei ihm anders am Handgelenk, deshalb zeigten die Achsen in andere Richtungen. Liegen wurde trotzdem erkannt, Sitzen aber für Liegen gehalten. Lösung: eine kurze Kalibrierung beim Anlegen und mehr Personen im Training. Details: [16-Technik-Erklaerung-Auswertung](16-Technik-Erklaerung-Auswertung.md) §7.
+Die gemessene Handgelenk-Richtung unterschied sich. Eine andere Trageweise oder Armhaltung könnte das erklären. Liegen wurde trotzdem erkannt, Sitzen aber für Liegen gehalten. Lösung: eine kurze Kalibrierung beim Anlegen und mehr Personen im Training. Details: [16-Technik-Erklaerung-Auswertung](16-Technik-Erklaerung-Auswertung.md) §7.
 
 **Braucht ihr das Armband überhaupt?**
 Ja. Ohne die Handgelenk-Richtung steigen die Fehlalarme von 2 auf 6 von 9, genauso viele wie mit dem LiDAR allein.
 
 **Was, wenn jemand mit den Füßen zum LiDAR liegt?**
-Dann sieht das LiDAR nur die Füße, und das Armband muss entscheiden. Mit einem zweiten LiDAR aus einem anderen Winkel ist das gelöst.
+Dann sieht das LiDAR nur die Füße, und das Armband muss entscheiden. Ein zweiter LiDAR aus einem anderen Winkel könnte die Verdeckung verringern.
 
 **Lässt sich das mit mehr Daten verbessern?**
-Beim Stuhl ja. Beim Handy in der Hand kaum, weil die Werte fast identisch sind. Dort braucht es mehr Information: die Vorgeschichte, die Form am Boden oder einen Sensor am Rumpf.
+Zusätzliche Aufnahmen mit verschiedenen Sitzhaltungen könnten helfen. Beim Handy in der Hand können sich die Messwerte mit Liegehaltungen stark überlappen. Dort braucht es mehr Information: die Vorgeschichte, die Form am Boden oder einen Sensor am Rumpf.
 
 **Warum nimmt die KI das Bett nicht als Liegen?**
 Das Bett selbst wurde nicht getestet. In einer Offline-Gegenprobe wurden die LiDAR-Geometriemerkmale aus aufgezeichneten Liegefenstern entfernt; der Median-Score sank dabei von 0,99 auf 0,17. Das zeigt den Einfluss der Raummerkmale, ersetzt aber keinen Test mit Bett oder Sofa.

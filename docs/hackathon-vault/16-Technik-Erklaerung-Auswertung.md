@@ -13,7 +13,7 @@ Spickzettel für Pitch und Jury, Stand 06.12. vormittags. Demo-Konfiguration und
 | Teil | Was es ist | Was es liefert |
 |---|---|---|
 | RPLIDAR C1 | 2D-Laserscanner, liegt am Boden und dreht sich 360° | etwa 10 Scans/s: Abstand je Winkel in **einer waagerechten Ebene** knapp über dem Boden |
-| Armband: Nano ESP32 + **LIS2DH** | Beschleunigungssensor (**Accelerometer**), 3 Achsen, kein Gyroskop | 50 Werte/s (x, y, z in g) per WLAN/UDP an den Pi |
+| Armband: Nano ESP32 + **LIS2DH** | Beschleunigungssensor (**Accelerometer**), 3 Achsen, kein Gyroskop | nominell 50 Samples/s (x, y, z in m/s²) per WLAN/UDP an den Pi |
 | Raspberry Pi 5 | Rechner für alles | Fusion, Regel, KI, Dashboard, Ton |
 | Lautsprecher DFRobot FIT0449 an GPIO 18 | Alarmton | 8 Pieptöne mit 2 kHz, etwa 5 s |
 
@@ -50,7 +50,7 @@ Das LiDAR sieht nur die ihm zugewandte Seite.
 
 - Der Sensor misst immer auch die **Schwerkraft**. Im Ruhezustand sind das 1 g nach unten, daraus ergibt sich die **Neigung des Handgelenks**.
 - Merkmale pro 2-s-Fenster:
-  - **Spitze** (`peak_g`, Aufprall > 3 g)
+  - **Spitze** (`peak_g`, maximaler Beschleunigungsbetrag in g)
   - **Unruhe** (`variation_g`)
   - **Richtung x/y/z**
 - **Wichtig:** Die Achsen gehören zum Armband, nicht zum Körper. Das Armband weiß nicht, wo die Hand im Raum ist, und auch nicht, wie der Rest des Körpers liegt. Die Drehung um die senkrechte Achse ist ohne Gyroskop oder Kompass unsichtbar.
@@ -66,11 +66,11 @@ Das LiDAR sieht nur die ihm zugewandte Seite.
 
 | Regel | Liegen erkannt | Fehlalarme |
 |---|---|---|
-| Armband: 3 g = Aufprall | allein kein Alarm, nur Auslöser der Live-Regel | – |
+| Armband: Beschleunigungsspitze > 3 g | allein kein Alarm, nur Auslöser der Live-Regel | – |
 | LiDAR-Hinweis: > 0,6 m und ≥ 5 s still | 2/6 (Seitenlage 0/3) | 0/9 |
 | Live-Regel: 3 g, dann innerhalb 8 s LiDAR-Hinweis | **0/6** | 0/9 |
 
-Die Live-Regel erkennt kontrolliertes Hinlegen nie, weil es keinen Aufprall gibt. Bei einem harten Sturz mit Armausschlag löst sie live etwa 6 s danach aus (10:49:56).
+Bei den sechs kontrollierten Liegephasen löste die Live-Regel nicht aus. In der Live-Demo löste sie nach einem absichtlich ausgelösten Armausschlag ungefähr sechs Sekunden später aus (10:49:56).
 
 ## 5. KI
 
@@ -104,7 +104,7 @@ Die Live-Regel erkennt kontrolliertes Hinlegen nie, weil es keinen Aufprall gibt
 - Die Ablation „ohne Richtung“ wurde am 06.12. ca. 11:20 mit derselben Auswertung gerechnet wie [stresstest-20261206.py](ml-auswertung/stresstest-20261206.py). Die Zeilen „alle 8“ und „nur LiDAR“ reproduzieren die bekannten Zahlen.
 - Stresstest: Ein so gutes Ergebnis kommt bei zufällig vertauschten Labels nur in 0,3 % der Fälle vor (p = 0,003). Live und offline ist der Score in 661/661 Fenstern gleich.
 
-**Pitch:** „Eine feste Regel hat in unseren Tests keinen einzigen ruhigen Sturz erkannt. Die KI aus beiden Sensoren erkannte alle 6, bei 2 Fehlalarmen in 9 Alltagssituationen, mit der 15-Sekunden-Regel bei keinem. Und das alles lokal auf dem Pi in 0,3 Millisekunden.“
+**Pitch:** „Die feste Regel erkannte keine der sechs kontrollierten Liegephasen. Das Modell aus beiden Sensoren erkannte sechs von sechs in den zurückgehaltenen Aufnahmen und meldete zwei von neun Alltagsläufen. Mit der 15-Sekunden-Regel gab es im separaten Replay der 15 Alltagsaufnahmen keinen Alarm. Und das alles lokal auf dem Pi in 0,3 Millisekunden.“
 
 ## 6. Warum Sitzen und Halten Fehlalarme geben
 
@@ -148,4 +148,4 @@ Median in der Haltephase:
 
 **Wichtig:** Beim Handy in der Hand helfen mehr Aufnahmen derselben Art kaum, denn die Werte sind fast identisch mit einer kurzen Seitenlage. Dort braucht es neue Information.
 
-**Jury:** „Die Stuhl-Fehlalarme verschwinden mit mehr Beispielen. Beim Handy in der Hand sieht es für unsere Sensoren fast gleich aus wie eine zusammengekrümmte Seitenlage. Dort hilft nur mehr Information: ob jemand runtergegangen ist, die Form am Boden oder ein Sensor am Rumpf.“
+**Jury:** „Mehr Sitzbeispiele könnten Stuhl-Fehlalarme reduzieren. Das müssen wir mit neuen Aufnahmen überprüfen. Beim Handy in der Hand sieht es für unsere Sensoren fast gleich aus wie eine zusammengekrümmte Seitenlage. Dort hilft nur mehr Information: ob jemand runtergegangen ist, die Form am Boden oder ein Sensor am Rumpf.“
