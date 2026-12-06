@@ -19,8 +19,20 @@ Zahlen aus [12-ML-Serienvergleich](12-ML-Serienvergleich.md) und [13-Live-ML-Str
 
 ## Antworten
 
+**Was macht die KI genau?** *(Stand 06.12. 10:10, mit Langlieger-Alarm)*
+Sie erkennt auf dem Pi ein Liegemuster in der Bodenzone. Bleibt die erkannte Liegephase 15 s bestehen, schlägt der optionale Langlieger-Alarm an. Wer vorher aufsteht, löst diesen ML-Alarm nicht aus; die separate Aufprall-Regel kann weiterhin alarmieren. Einen Sturz von bewusstem Hinlegen unterscheidet das Modell nicht.
+
+**Warum 15 Sekunden?**
+15 s ist die Wartezeit unserer Demo. In unseren zurückgehaltenen Aufnahmen gab es damit keinen Langlieger-Alarm in 15 Alltagsläufen; die längste harmlose Episode dauerte etwa 10 s. Die Wartezeit ist nicht medizinisch validiert.
+
+**Was löst noch Fehlalarme aus?**
+Zwei Situationen kennen wir aus dem Live-Test: lange in der Zone stehen, mit dem Handy in der Hand, an der das Armband sitzt, und auf einem Stuhl in der Zone sitzen, die Hände auf den Oberschenkeln. Das 2D-LiDAR misst keine Höhe, und das Handgelenk liegt dann ähnlich wie im Liegen. Deshalb nehmen wir Sitzmöbel aus der Bodenzone aus, genau wie Bett und Sofa. Der nächste Schritt ist ein Sensor am Rumpf.
+
+**Warum nimmt die KI das Bett nicht als Liegen?**
+Das Bett selbst wurde nicht getestet. In einer Offline-Gegenprobe wurden die LiDAR-Geometriemerkmale aus aufgezeichneten Liegefenstern entfernt; der Median-Score sank dabei von 0,99 auf 0,17. Das zeigt den Einfluss der Raummerkmale, ersetzt aber keinen Test mit Bett oder Sofa.
+
 **Wo ist hier die KI, die Demo ist doch eine Regel?**
-Der Alarm ist bewusst regelbasiert, weil er verlässlich und erklärbar sein soll. Das gelernte Modell läuft daneben auf dem Pi im Schattenmodus und zeigt seinen Score live im Dashboard. Auf dem Pi 5 braucht es 0,3 ms pro 2-Sekunden-Fenster (Median, gemessen am 06.12. während die Demo lief, höchstens 0,6 ms). Ausgewertet haben wir es offline auf zurückgehaltenen Läufen: 6 von 6 Liegephasen gegenüber 0 von 6 bei der Regel.
+*(Ältere Antwort für die Konfiguration ohne `--ml-alarm-after`.)* Der Alarm ist bewusst regelbasiert, weil er verlässlich und erklärbar sein soll. Das gelernte Modell läuft daneben auf dem Pi im Schattenmodus und zeigt seinen Score live im Dashboard. Auf dem Pi 5 braucht es 0,3 ms pro 2-Sekunden-Fenster (Median, gemessen am 06.12. während die Demo lief, höchstens 0,6 ms). Ausgewertet haben wir es offline auf zurückgehaltenen Läufen: 6 von 6 Liegephasen gegenüber 0 von 6 bei der Regel.
 
 **Warum schlagt ihr in der Demo mit dem Arm aus?**
 Wir simulieren den Aufprall, weil wir uns auf der Bühne nicht wirklich fallen lassen. Unsere eigenen Daten zeigen die Grenze der Regel: Ohne Aufprall löst sie bei langsamem Hinlegen nie aus (0 von 23 Läufen). Genau dafür haben wir das Modell trainiert.

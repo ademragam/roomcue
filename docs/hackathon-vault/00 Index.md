@@ -16,7 +16,7 @@ tags: [hackathon, ka-ignite, edge-ai]
 **Aktueller Stand (2026-12-06 00:47 MEZ).** 23 akzeptierte Serienläufe sind übertragen und lokal ausgewertet. Die kombinierte Regression erkannte bei Berkan 6/6 Liegephasen und löste bei 2/9 harmlosen Kernläufen aus. Für Adems separaten Test, Grenzen und Reproduktion siehe [12-ML-Serienvergleich](12-ML-Serienvergleich.md). Die Hackathon-Demo bleibt regelbasiert.
 
 ## Notizen
-- **[15-Ablauf-Sonntag-06-12](15-Ablauf-Sonntag-06-12.md): Sonntag hier starten.** Packliste, Aufbau, alte Demo prüfen, KI auf den Pi, Entscheidung um 10:30, Pitch, Störungen
+- **[15-Ablauf-Sonntag-06-12](15-Ablauf-Sonntag-06-12.md): Sonntag hier starten.** Oben der aktuelle Stand (Demo mit Langlieger-Alarm 0,6 / 15 s, Live-Tests), §7 GitHub-Stand, danach Packliste, Aufbau, Pitch, Störungen
 - [13-Live-ML-Stresstest-Pitch](13-Live-ML-Stresstest-Pitch.md): Nacht 06.12.: Live-ML im Schattenmodus (Branch, noch ungetestet auf Hardware), Replay-Backup, Stresstest p = 0,003, Pitch-Grafiken, Ablauf für morgen früh
 - [14-Jury-Fragen](14-Jury-Fragen.md): Kern in vier Sätzen und ehrliche Antworten auf schwierige Fragen
 - [12-ML-Serienvergleich](12-ML-Serienvergleich.md): 23 markierte Läufe, lokaler Modellvergleich und separater Test mit Adem; Nachanalyse: Übertragung scheitert v. a. an der Handgelenk-Lage Die optionale lokale ML-Vorschau für den Pi ist per Replay geprüft.

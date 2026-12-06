@@ -12,7 +12,12 @@ tags: [hackathon, silentguard, ml, edge-ai, pitch, stresstest]
 - Ein Stresstest prüft die Auswertung.
 - Zwei Grafiken für den Pitch sind fertig.
 
-**Noch nichts ist committet oder gepusht, und auf dem Pi wurde nichts verändert.** Der Hardware-Test steht morgen früh aus, Ablauf in [15-Ablauf-Sonntag-06-12](15-Ablauf-Sonntag-06-12.md). Grundlage: [12-ML-Serienvergleich](12-ML-Serienvergleich.md).
+> [!note] Nachtrag 06.12. 10:25
+> - Am 06.12. auf der Hardware getestet und von Person B gemergt (PR #24/#25).
+> - Danach kam der Langlieger-Alarm dazu: Die KI zeigt „On floor“ statt „Fall pattern“ und alarmiert optional nach 15 s am Boden. Er ist nach Review über PR #27 auf `main`.
+> - Stand, Tests und Demo-Regeln stehen ganz oben in [15-Ablauf-Sonntag-06-12](15-Ablauf-Sonntag-06-12.md).
+
+*(Ursprünglicher Stand der Nacht:)* **Noch nichts ist committet oder gepusht, und auf dem Pi wurde nichts verändert.** Der Hardware-Test steht morgen früh aus, Ablauf in [15-Ablauf-Sonntag-06-12](15-Ablauf-Sonntag-06-12.md). Grundlage: [12-ML-Serienvergleich](12-ML-Serienvergleich.md).
 
 ## 1. Live-ML im Schattenmodus
 
