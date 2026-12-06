@@ -19,7 +19,7 @@ import time
 from uuid import uuid4
 
 from dashboard import serve_dashboard
-from live_fusion import LiveInputs
+from live_fusion import LiveInputs, long_lie_alarm
 from ml_score import MlModel, MlScorer
 
 FIELDS = ("t_ms", "ax_m_s2", "ay_m_s2", "az_m_s2", "clipped", "overrun")
@@ -35,8 +35,8 @@ def load_events(stem):
     return list(heapq.merge(wearable, lidar, key=lambda event: event[:2]))
 
 
-def replay_once(events, dashboard, model, speed):
-    scorer = MlScorer(model) if model else None
+def replay_once(events, dashboard, model, speed, alarm_after=None):
+    scorer = MlScorer(model, alarm_after=alarm_after) if model else None
     inputs = LiveInputs(scorer)
     alarm_id = None
     first = events[0][0]
@@ -54,9 +54,12 @@ def replay_once(events, dashboard, model, speed):
                 alarm_id = uuid4().hex
         if scorer is not None:
             for end, probability in scorer.tick(t):
-                print(json.dumps({"ml_status": "ML-Verdacht (Schattenmodus)", "replay": True,
+                print(json.dumps({"ml_status": "Person am Boden (KI)", "replay": True,
                                   "window_end_t_monotonic_s": end, "probability": round(probability, 3)}),
                       file=sys.stderr, flush=True)
+            for end, floor_since in scorer.take_long_lie():
+                print(json.dumps({**long_lie_alarm(end, floor_since), "replay": True}), flush=True)
+                alarm_id = uuid4().hex
         if dashboard is not None:
             dashboard.publish(inputs.fusion, t, alarm_id, scorer.snapshot(t) if scorer else None)
     return alarm_id
@@ -68,11 +71,15 @@ def main():
     parser.add_argument("--dashboard-port", type=int, default=8080)
     parser.add_argument("--alarm-audio-dir", type=Path)
     parser.add_argument("--ml-model", type=Path)
+    parser.add_argument("--ml-alarm-after", type=float, metavar="SECONDS",
+                        help="with --ml-model: alarm when the person stays on the floor this long")
     parser.add_argument("--speed", type=float, default=1.0, help="replay speed factor (1 = real time)")
     parser.add_argument("--loop", action="store_true", help="repeat until Ctrl+C")
     args = parser.parse_args()
     if not args.speed > 0:
         parser.error("--speed must be positive")
+    if args.ml_alarm_after is not None and (args.ml_model is None or not 0 < args.ml_alarm_after < float("inf")):
+        parser.error("--ml-alarm-after needs --ml-model and a positive number of seconds")
     try:
         events = load_events(args.stem)
         model = MlModel.load(args.ml_model) if args.ml_model else None
@@ -86,7 +93,7 @@ def main():
               file=sys.stderr, flush=True)
         try:
             while True:
-                replay_once(events, dashboard, model, args.speed)
+                replay_once(events, dashboard, model, args.speed, args.ml_alarm_after)
                 if not args.loop:
                     time.sleep(5)  # keep the final state visible briefly
                     break

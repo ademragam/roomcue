@@ -90,14 +90,40 @@ With the Pi powered off, connect the speaker's signal, power and ground
 to physical pins 12, 1 and 6 respectively. Adjust the speaker's volume
 with its onboard dial.
 
-### Optional on-device ML score (shadow mode)
+### Optional on-device ML score and long-lie alarm
 
 Start the same command with `--ml-model pi/models/silentguard-logreg-20261206.json`.
 The runner then computes a small logistic-regression score on the Pi every
-second, over the last 2-second window of wearable and LiDAR data. The
-dashboard shows the score in an extra row. Three windows in a row at 50 % or
-more show **Fall pattern** there and print an `ml_status` line to stderr.
-The score never raises the fusion alarm, which stays rule-based.
+second, over the last 2-second window of wearable and LiDAR data. The score
+estimates whether a person lies on the floor inside the LiDAR area; it does
+not tell a fall from lying down on purpose. The dashboard shows the score in
+an extra row. Three windows in a row at 50 % or more show **On floor** there
+and print an `ml_status` line to stderr. The person counts as up again after
+two scored windows in a row below 50 %; windows that cannot be scored, such as
+during a short wearable gap, do not end the episode.
+
+On its own the score never raises the alarm (shadow mode). Add
+`--ml-alarm-after 15` to raise the alarm when the person stays on the floor for
+15 seconds after **On floor** appeared, so someone who gets up in time causes
+no alarm. The alarm prints a `"Person liegt am Boden"` line with
+`"source": "on-device AI"`, shows on the dashboard like the rule alarm and
+beeps with `--gpio-alarm`. The rule-based fusion alarm stays unchanged.
+Replaying the held-out recordings through this live code, the rule raised no
+alarm in the 15 harmless runs with either 10 or 15 seconds. The longest
+harmless floor episodes lasted 9 to 10 seconds (standing still, sitting on the
+floor), so 15 seconds leaves a clearer margin. The recorded lying phases lasted
+only 11 to 16 seconds, so the alarm after a longer lie was checked live, not in
+the recordings.
+
+`--ml-threshold 0.6` raises the score threshold from the model's 0.5 for both
+**On floor** and the alarm; the dashboard marks the active threshold. The demo
+on 6 December ran with `--ml-threshold 0.6 --ml-alarm-after 15`. In live tests
+lying on the back or side raised the alarm after 15 seconds, lying down and
+getting up after about 10 seconds raised none, and standing with arms hanging
+stayed near 0 %. Two known false alarms remain: standing in the area holding a
+phone in the hand that wears the wristband, and sitting on a chair in the area
+with the hands on the thighs. The 2D LiDAR does not measure height, and the
+wrist then looks as it does when lying, so keep seats out of the floor area.
 
 The score needs `cluster_extent_m` and `cluster_still_s` in the LiDAR JSON
 ([stream interface](../docs/environmental-to-pi.md)). Without them the row
@@ -111,7 +137,7 @@ offline scores in every window.
 ### Replay a recording on the dashboard
 
 If sensors are unavailable, replay a recorded run through the same fusion,
-optional ML score and dashboard in real time. The dashboard labels the replay
+optional ML score (with `--ml-alarm-after` as live) and dashboard in real time. The dashboard labels the replay
 with the recording name.
 
 ```sh

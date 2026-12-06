@@ -23,7 +23,7 @@ def spec(**changes):
 
 
 def feed(scorer, seconds, extent=1.0, wearable_gap=None, lidar_fields=True):
-    """50 Hz wearable at rest, 10 Hz LiDAR, both starting at t=100 s."""
+    """50 Hz wearable at rest, 10 Hz LiDAR, both starting at t=100 s. extent may be a function of t."""
     t = 100.0
     for i in range(int(seconds * 50)):
         ts = t + i / 50
@@ -33,7 +33,9 @@ def feed(scorer, seconds, extent=1.0, wearable_gap=None, lidar_fields=True):
     for i in range(int(seconds * 10)):
         status = {"t_monotonic_s": t + i / 10, "cluster_present": True, "lidar_hint": False}
         if lidar_fields:
-            status.update(cluster_extent_m=extent, cluster_still_s=float(i) / 10)
+            ts = t + i / 10
+            status.update(cluster_extent_m=extent(ts) if callable(extent) else extent,
+                          cluster_still_s=float(i) / 10)
         scorer.lidar(status)
 
 
@@ -129,6 +131,53 @@ class ScorerTest(unittest.TestCase):
                 self.assertLessEqual(len(scorer.scans), 26)
                 feed(scorer, 8)
                 self.assertEqual([t for t, _ in scorer.tick(107.9)], [104.0])
+
+
+class LongLieTest(unittest.TestCase):
+    def test_alarm_once_after_seconds_on_the_floor(self):
+        scorer = MlScorer(MlModel(spec()), alarm_after=10)
+        feed(scorer, 30)
+        scorer.tick(129.9)
+        # on the floor from the third window (ends 104 s); alarm at 114 s, once per episode
+        self.assertEqual([(round(a, 6), round(b, 6)) for a, b in scorer.take_long_lie()], [(114.0, 104.0)])
+        self.assertEqual(scorer.take_long_lie(), [])
+        snap = scorer.snapshot(129.9)
+        self.assertTrue(snap["on_floor"] and snap["long_lie"])
+        self.assertAlmostEqual(snap["floor_seconds"], 25.9)
+
+    def test_getting_up_ends_the_episode_before_the_alarm(self):
+        scorer = MlScorer(MlModel(spec()), alarm_after=10)
+        feed(scorer, 30, extent=lambda t: 1.0 if t < 110 else 0.4)
+        scorer.tick(129.9)
+        self.assertEqual(scorer.long_lie_events, [])
+        snap = scorer.snapshot(129.9)
+        self.assertFalse(snap["on_floor"])
+        self.assertIsNone(snap["floor_seconds"])
+
+    def test_one_low_window_does_not_restart_the_countdown(self):
+        scorer = MlScorer(MlModel(spec()), alarm_after=10, keep_history=True)
+        feed(scorer, 30, extent=lambda t: 0.4 if 110.0 <= t < 111.2 else 1.0)
+        scorer.tick(129.9)
+        low = [index for index, _, p in scorer.history if p is not None and p < 0.5]
+        self.assertEqual(low, [10])
+        self.assertEqual([round(a, 6) for a, _ in scorer.long_lie_events], [114.0])
+
+    def test_wearable_gap_does_not_restart_the_countdown(self):
+        scorer = MlScorer(MlModel(spec()), alarm_after=10)
+        feed(scorer, 30, wearable_gap=(108.2, 108.6))
+        scorer.tick(129.9)
+        self.assertEqual([round(b, 6) for _, b in scorer.long_lie_events], [104.0])
+
+    def test_shadow_mode_never_raises_a_long_lie(self):
+        scorer = MlScorer(MlModel(spec()))
+        feed(scorer, 30)
+        scorer.tick(129.9)
+        self.assertEqual(scorer.take_long_lie(), [])
+        self.assertIsNone(scorer.snapshot(129.9)["alarm_after"])
+
+    def test_rejects_non_positive_delay(self):
+        with self.assertRaises(ValueError):
+            MlScorer(MlModel(spec()), alarm_after=0)
 
 
 class IntegrationTest(unittest.TestCase):

@@ -82,10 +82,27 @@ def window_features(wearable, scans):
 
 
 class MlScorer:
-    """Collects live samples, closes windows once per second and tracks sustained scores."""
+    """Collects live samples, closes windows once per second and tracks floor episodes.
 
-    def __init__(self, model, keep_history=False):
+    A person counts as on the floor once `consecutive_windows` windows in a row score at
+    or above the threshold, and as up again after `release_windows` scored windows in a row
+    below it. Windows that cannot be scored (wearable gap, too few scans) neither end nor
+    extend an episode. With `alarm_after` set, a scored window above the threshold at least
+    that many seconds after the episode began raises one long-lie event per episode.
+    """
+
+    def __init__(self, model, keep_history=False, alarm_after=None, release_windows=2):
+        if alarm_after is not None and not (isinstance(alarm_after, (int, float)) and alarm_after > 0):
+            raise ValueError("alarm_after must be a positive number of seconds")
         self.model = model
+        self.alarm_after = alarm_after
+        self.release_windows = release_windows
+        self.floor_since = None  # window end at which the current floor episode began
+        self.low_run = 0
+        self.long_lie_raised = False
+        self.long_lie_events = []  # (window_end_t, floor_since_t), all of them
+        self._new_long_lie = []
+        self.last_features = None  # features of the last scored window, for the status page
         self.history = [] if keep_history else None  # (index, start, probability|None), for replays and tests
         self.wearable_samples = []  # (t, ax, ay, az), time-ordered
         self.scans = []  # (t, extent, still), time-ordered
@@ -156,6 +173,17 @@ class MlScorer:
                 if self.run_length == model.consecutive:
                     self.events.append((stop, probability))
                     new_events.append((stop, probability))
+                    if self.floor_since is None:
+                        self.floor_since, self.low_run, self.long_lie_raised = stop, 0, False
+                if self.floor_since is not None:
+                    self.low_run = 0 if above else self.low_run + 1
+                    if self.low_run >= self.release_windows:
+                        self.floor_since, self.low_run, self.long_lie_raised = None, 0, False
+                    elif (above and self.alarm_after is not None and not self.long_lie_raised
+                          and stop - self.floor_since >= self.alarm_after - 1e-9):
+                        self.long_lie_raised = True
+                        self.long_lie_events.append((stop, self.floor_since))
+                        self._new_long_lie.append((stop, self.floor_since))
                 self.last = dict(window_end=stop, probability=probability, sustained=self.run_length)
             self._trim(start + model.stride)
         return new_events
@@ -174,6 +202,7 @@ class MlScorer:
         if max(b - a for a, b in zip(anchors, anchors[1:])) > model.max_gap:
             return None
         features = window_features(self.wearable_samples[w0:w1], self.scans[l0:l1])
+        self.last_features = features
         return model.probability(features)
 
     def _trim(self, keep_from):
@@ -182,11 +211,23 @@ class MlScorer:
         while self.scans and self.scans[0][0] < keep_from:
             self.scans.pop(0)
 
-    def snapshot(self, now, hold_seconds=15):
+    def take_long_lie(self):
+        """Long-lie events raised since the last call: [(window_end_t, floor_since_t)]."""
+        new, self._new_long_lie = self._new_long_lie, []
+        return new
+
+    def snapshot(self, now):
         """Small JSON-friendly status for the dashboard."""
         last = self.last or {}
-        recent = bool(self.events) and now - self.events[-1][0] <= hold_seconds
+        on_floor = self.floor_since is not None
         return dict(model=self.model.name, probability=last.get("probability"),
                     sustained=last.get("sustained", 0), needed=self.model.consecutive,
-                    suspected=recent, geometry=self.geometry_fields,
-                    event=self.events[-1][0] if self.events else None)
+                    threshold=self.model.threshold,
+                    suspected=on_floor, on_floor=on_floor,
+                    floor_seconds=max(0.0, now - self.floor_since) if on_floor else None,
+                    alarm_after=self.alarm_after, long_lie=on_floor and self.long_lie_raised,
+                    geometry=self.geometry_fields,
+                    event=self.events[-1][0] if self.events else None,
+                    features=None if self.last_features is None else {
+                        name: None if math.isnan(v) else round(v, 3)
+                        for name, v in zip(FEATURES, self.last_features)})

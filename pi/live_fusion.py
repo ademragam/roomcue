@@ -80,14 +80,20 @@ class LiveInputs:
 
 
 def report_ml(scorer, now):
-    """Shadow mode: print ML suspicion events to stderr; they never raise the fusion alarm."""
+    """Print 'person on the floor' detections to stderr; only long-lie events raise an alarm."""
     for window_end, probability in scorer.tick(now):
-        print(json.dumps({"ml_status": "ML-Verdacht (Schattenmodus)", "model": scorer.model.name,
+        print(json.dumps({"ml_status": "Person am Boden (KI)", "model": scorer.model.name,
                           "window_end_t_monotonic_s": window_end,
                           "probability": round(probability, 3)}), file=sys.stderr, flush=True)
     if scorer.geometry_fields is False:
         return "LiDAR JSON lacks cluster_extent_m/cluster_still_s; ML score disabled"
     return None
+
+
+def long_lie_alarm(window_end, floor_since):
+    return {"status": "Person liegt am Boden", "source": "on-device AI",
+            "t_monotonic_s": window_end, "on_floor_since_t_monotonic_s": floor_since,
+            "seconds_on_floor": round(window_end - floor_since, 1)}
 
 
 def forward_streams(sock, lidar, dashboard=None, beep=None, scorer=None):
@@ -124,6 +130,11 @@ def forward_streams(sock, lidar, dashboard=None, beep=None, scorer=None):
                 if warning and not warned:
                     print(warning, file=sys.stderr, flush=True)
                     warned = True
+                for window_end, floor_since in scorer.take_long_lie():
+                    print(json.dumps(long_lie_alarm(window_end, floor_since)), flush=True)
+                    alarm_id = uuid4().hex
+                    if beep is not None:
+                        beep()
             if dashboard is not None:
                 dashboard.publish(inputs.fusion, now, alarm_id,
                                   scorer.snapshot(now) if scorer is not None else None)
@@ -140,12 +151,26 @@ def main():
     audio.add_argument("--alarm-audio-dir", type=Path, help="directory with MP3 alarm announcements")
     audio.add_argument("--gpio-alarm", action="store_true", help="play a short tone on Pi 5 GPIO 18")
     parser.add_argument("--ml-model", type=Path,
-                        help="optional JSON model; shows a shadow-mode ML score, never drives the alarm")
+                        help="optional JSON model; shows whether a person lies on the floor (shadow mode)")
+    parser.add_argument("--ml-threshold", type=float, metavar="P",
+                        help="with --ml-model: score threshold instead of the model's 0.5")
+    parser.add_argument("--ml-alarm-after", type=float, metavar="SECONDS",
+                        help="with --ml-model: raise the alarm when the person stays on the floor this long")
     args = parser.parse_args()
+    if args.ml_threshold is not None and (args.ml_model is None or not 0 < args.ml_threshold < 1):
+        parser.error("--ml-threshold needs --ml-model and a value between 0 and 1")
+    if args.ml_alarm_after is not None:
+        if args.ml_model is None:
+            parser.error("--ml-alarm-after requires --ml-model")
+        if not 0 < args.ml_alarm_after < float("inf"):
+            parser.error("--ml-alarm-after must be a positive number of seconds")
     scorer = None
     if args.ml_model is not None:
         try:
-            scorer = MlScorer(MlModel.load(args.ml_model))
+            model = MlModel.load(args.ml_model)
+            if args.ml_threshold is not None:
+                model.threshold = args.ml_threshold
+            scorer = MlScorer(model, alarm_after=args.ml_alarm_after)
         except (OSError, ValueError, KeyError, TypeError) as error:
             parser.error(f"--ml-model: {error}")
     if args.dashboard_port is not None and not 1 <= args.dashboard_port <= 65535:
