@@ -183,6 +183,8 @@ def cmd_live(args):
             # Ueber ein Zeitfenster glaetten: einzelne Umdrehungen sind zu verrauscht.
             status = "niemand"
             hint = False
+            extent = None
+            still = None
             if waiting_for_area:
                 status = "Testflaeche im Plot mit der linken Maustaste aufziehen"
             elif people:
@@ -224,6 +226,8 @@ def cmd_live(args):
                     "t_monotonic_s": now,
                     "cluster_present": bool(people),
                     "lidar_hint": hint,
+                    "cluster_extent_m": extent,
+                    "cluster_still_s": still,
                 }), flush=True)
             else:
                 line = " | ".join(f"({c['x']:+.2f},{c['y']:+.2f}) {c['extent']:.2f}m n={c['n']}"
