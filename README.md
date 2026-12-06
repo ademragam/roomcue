@@ -24,7 +24,7 @@
 | --- | --- |
 | [Rule-based demo on `main`](pi/README.md#run-live-fusion-on-the-pi) | Combines wrist motion and a LiDAR cue on the Pi. Shows alerts in the terminal and local touchscreen dashboard, with optional GPIO tone or spoken audio. |
 | [LiDAR geometry](docs/environmental-to-pi.md) | Adds cluster extent and stillness to the live JSON stream. |
-| [On-device ML and replay](pi/README.md#optional-on-device-ml-score-shadow-mode) | Runs a small logistic-regression model alongside the demo. Shadow mode displays a lying-pattern score while the rule-based path handles alerts. Recorded runs can be replayed through the same pipeline. |
+| [On-device ML and replay](pi/README.md#optional-on-device-ml-score-and-long-lie-alarm) | Runs a small logistic-regression model alongside the demo. Displays a floor score and can optionally alarm after an extended floor episode. Recorded runs can be replayed through the same pipeline. |
 | [Hackathon handoff](docs/hackathon-vault/README.md) | Documents the hardware setup, evaluation, demo runbook and pitch figures. |
 
 The prototype processes both streams on the Pi. The Nano and Pi communicate
@@ -41,7 +41,7 @@ the trigger in both successful trials.
 
 **On-device compute.** The model scores a two-second window every second.
 Feature extraction and scoring took **0.32 ms median** and **0.62 ms
-maximum** per window in the Pi 5 benchmark. The Pi suite passes **20
+maximum** per window in the Pi 5 benchmark. The Pi suite passes **26
 unit tests**. Replay matched the offline score in **661 of 661 windows**
 from the 23 recordings, with matching ML events in every run.
 
@@ -82,6 +82,7 @@ flowchart LR
     R -->|Possible-fall alert| D
     R --> A
     M -->|Lying-pattern score| D
+    M -->|Optional long-lie alert| A
 
     classDef room fill:#E2F4EF,stroke:#39796F,color:#21453F
     classDef wrist fill:#FFF0DB,stroke:#A86A38,color:#5C371F
@@ -95,7 +96,10 @@ The live runner uses the Pi's monotonic clock for LiDAR scan timestamps and
 wearable packet receipt. Acquisition-time synchronization remains open.
 The demo rule pairs a rising acceleration above **3 g** with a fresh LiDAR
 cue within **8 s**. With ML enabled, three consecutive scores at or above
-**0.5** produce an experimental dashboard indication.
+**0.5** produce an experimental **On floor** indication. Two scored windows
+below the active threshold end the floor episode. An optional long-lie alarm
+raises an alert after a configured delay; the demo uses a 0.6 threshold and
+15-second delay.
 
 Read the [wearable stream contract](docs/wearable-to-pi.md) and
 [LiDAR stream contract](docs/environmental-to-pi.md) for units and timestamp
@@ -141,13 +145,15 @@ covers the touchscreen, GPIO tone and browser audio.
 Append `--ml-model pi/models/silentguard-logreg-20261206.json` to the
 live command. For a dashboard replay, provide a recording stem with matching
 `-lidar.jsonl` and `-wearable.csv` files.
+For the demo's long-lie alarm, also append `--ml-threshold 0.6 --ml-alarm-after 15`
+to the live command. Without `--ml-alarm-after`, ML stays in shadow mode.
 
 ```sh
 python3 -B pi/replay_dashboard.py /path/to/recording \
   --dashboard-port 8080 --ml-model pi/models/silentguard-logreg-20261206.json
 ```
 
-Use the [Pi ML guide](pi/README.md#optional-on-device-ml-score-shadow-mode)
+Use the [Pi ML guide](pi/README.md#optional-on-device-ml-score-and-long-lie-alarm)
 for setup and model behavior.
 
 ## Project guides
