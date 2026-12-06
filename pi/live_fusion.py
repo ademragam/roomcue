@@ -67,12 +67,13 @@ class LiveInputs:
         try:
             status = json.loads(line)
             timestamp = status["t_monotonic_s"]
-            if type(timestamp) not in (int, float):
+            if type(timestamp) not in (int, float) or not self.fusion.fresh(timestamp, now):
                 raise ValueError("invalid LiDAR timestamp")
+            alarm = self.fusion.lidar(timestamp, status["cluster_present"],
+                                      status["lidar_hint"], now)
             if self.scorer is not None:
                 self.scorer.lidar(status)
-            return self.fusion.lidar(timestamp, status["cluster_present"],
-                                     status["lidar_hint"], now)
+            return alarm
         except (ValueError, KeyError, TypeError, OverflowError):
             self.fusion.invalidate("lidar")
             return None

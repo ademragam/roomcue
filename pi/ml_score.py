@@ -131,6 +131,7 @@ class MlScorer:
         origin = self.origin
         new_events = []
         if origin is None:
+            self._trim(now - self.model.window - SETTLE_SECONDS)
             return new_events
         model = self.model
         while origin + self.next_index * model.stride + model.window + SETTLE_SECONDS <= now:

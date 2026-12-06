@@ -111,8 +111,44 @@ class ScorerTest(unittest.TestCase):
         self.assertEqual(scorer.history, [])
         self.assertIs(scorer.snapshot(108.0)["geometry"], False)
 
+    def test_startup_buffers_stay_bounded_and_scoring_resumes(self):
+        for missing in ("wearable", "lidar", "geometry"):
+            with self.subTest(missing=missing):
+                scorer = MlScorer(MlModel(spec()))
+                for i in range(3000):
+                    t = 40 + i / 50
+                    if missing != "wearable":
+                        scorer.wearable(t, (0.0, 0.0, GRAVITY))
+                    if missing != "lidar" and i % 5 == 0:
+                        status = {"t_monotonic_s": t}
+                        if missing != "geometry":
+                            status.update(cluster_extent_m=1.0, cluster_still_s=2.0)
+                        scorer.lidar(status)
+                    scorer.tick(t)
+                self.assertLessEqual(len(scorer.wearable_samples), 126)
+                self.assertLessEqual(len(scorer.scans), 26)
+                feed(scorer, 8)
+                self.assertEqual([t for t, _ in scorer.tick(107.9)], [104.0])
+
 
 class IntegrationTest(unittest.TestCase):
+    def test_invalid_lidar_cannot_poison_ml_timestamps(self):
+        for timestamp in (1000010.0, math.nan, math.inf, -1.0, 8.0, True):
+            with self.subTest(timestamp=timestamp):
+                scorer = MlScorer(MlModel(spec()))
+                inputs = LiveInputs(scorer)
+                inputs.wearable(b"0,0,0,9.81,0,0", ("nano", 5005), 10.0)
+                inputs.lidar(json.dumps({"t_monotonic_s": timestamp, "cluster_present": True,
+                                         "lidar_hint": False, "cluster_extent_m": 1.0,
+                                         "cluster_still_s": 0.0}), 10.0)
+                self.assertIsNone(scorer.first_scan)
+                self.assertEqual(scorer.scans, [])
+                inputs.lidar(json.dumps({"t_monotonic_s": 10.0, "cluster_present": True,
+                                         "lidar_hint": False, "cluster_extent_m": 1.0,
+                                         "cluster_still_s": 0.0}), 10.0)
+                self.assertEqual(scorer.origin, 10.0)
+                self.assertEqual(scorer.scans, [(10.0, 1.0, 0.0)])
+
     def test_live_inputs_forward_valid_samples_only(self):
         scorer = MlScorer(MlModel(spec()))
         inputs = LiveInputs(scorer)
