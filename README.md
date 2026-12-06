@@ -7,6 +7,13 @@
 </p>
 
 <p align="center">
+  <a href="https://youtu.be/7l30osM9UHA">
+    <img src="https://i.ytimg.com/vi/7l30osM9UHA/maxresdefault.jpg" alt="" width="480" /><br />
+    <strong>Watch the RoomCue demo on YouTube</strong>
+  </a>
+</p>
+
+<p align="center">
   <strong>Team Chronex · KA:IGNITE 2026 · Edge AI</strong><br />
   A Raspberry Pi 5 combines room-scale LiDAR and wrist motion to flag a possible fall locally.
 </p>
