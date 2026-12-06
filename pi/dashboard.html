@@ -175,6 +175,32 @@
     font-weight: 700;
   }
   .sensor-state[data-live="true"], .connection[data-live="true"] { color: #12684f; }
+  .ml {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 19px;
+    border: 1px solid #d5deeb;
+    border-radius: 16px;
+    background: #f9fbff;
+  }
+  .ml strong { display: block; font-size: 17px; }
+  .ml small { color: #4a5d79; font-size: 13px; }
+  .ml-bar { position: relative; height: 12px; border-radius: 6px; background: #e7eefb; overflow: hidden; }
+  .ml-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: #234576; transition: width .3s; }
+  .ml-mark { position: absolute; top: 0; bottom: 0; width: 2px; background: #17243b; }
+  .ml-value { min-width: 9ch; text-align: right; font-weight: 750; color: #234576; }
+  .ml[data-suspected="true"] { border-color: #841f35; }
+  .ml[data-suspected="true"] .ml-fill { background: #841f35; }
+  .ml[data-suspected="true"] .ml-value { color: #841f35; }
+  /* Keep everything on a 1024x600 touchscreen when the AI row is shown. */
+  body:has(#ml:not([hidden])) .screen { padding-top: 14px; gap: 10px; }
+  body:has(#ml:not([hidden])) main { gap: 10px; }
+  body:has(#ml:not([hidden])) .monitor { min-height: 0; padding: 18px 30px; }
+  body:has(#ml:not([hidden])) .scope { width: min(100%, 175px); }
+  body:has(#ml:not([hidden])) h1 { font-size: clamp(2.2rem, 4.4vw, 3.4rem); }
+  body:has(#ml:not([hidden])) .sensor { padding: 11px 19px; }
   footer { flex-wrap: wrap; color: #445674; font-size: 13px; }
   footer strong { letter-spacing: -.02em; }
   .audio-test {
@@ -229,6 +255,15 @@
         <span class="sensor-state" id="lidar"><span class="dot" aria-hidden="true"></span><span>No signal</span></span>
       </div>
     </section>
+    <section class="ml" id="ml" aria-label="On-device AI score" hidden>
+      <span class="sensor-icon" aria-hidden="true">∿</span>
+      <div>
+        <strong>On-device AI <small>(shadow mode, does not raise the alarm)</small></strong>
+        <small id="ml-text">Waiting for the first 2-second window</small>
+        <div class="ml-bar" aria-hidden="true"><span class="ml-fill" id="ml-fill"></span><span class="ml-mark" id="ml-mark"></span></div>
+      </div>
+      <span class="ml-value" id="ml-value" role="status">–</span>
+    </section>
   </main>
   <footer>
     <strong>Team Chronex</strong>
@@ -274,7 +309,23 @@
     acknowledgeButton.hidden = !alarm;
     audioButton.hidden = !status?.audio?.length;
     byId("connection").dataset.live = Boolean(status);
-    setText(byId("connection-label"), status ? "Pi connected" : "Pi disconnected");
+    setText(byId("connection-label"), status?.replay ? `Replay of recorded run ${status.replay}`
+      : status ? "Pi connected" : "Pi disconnected");
+    const ml = status?.ml;
+    byId("ml").hidden = !ml;
+    if (ml) {
+      const p = ml.probability;
+      const scored = typeof p === "number";
+      byId("ml").dataset.suspected = Boolean(ml.suspected);
+      byId("ml-fill").style.width = scored ? `${Math.round(p * 100)}%` : "0";
+      byId("ml-mark").style.left = "50%";
+      setText(byId("ml-value"), ml.suspected ? "Fall pattern" : scored ? `${Math.round(p * 100)} %` : "–");
+      setText(byId("ml-text"), ml.geometry === false
+        ? "LiDAR geometry fields missing, score disabled"
+        : ml.suspected ? `Score above 50 % in ${ml.needed} windows in a row`
+        : !scored ? "No valid 2-second window right now"
+        : `Lying-pattern score, ${ml.sustained}/${ml.needed} windows above 50 %`);
+    }
     for (const id of ["wearable", "lidar"]) {
       const row = byId(id);
       const live = Boolean(status?.[id]);

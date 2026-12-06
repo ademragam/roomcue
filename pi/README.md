@@ -90,6 +90,38 @@ With the Pi powered off, connect the speaker's signal, power and ground
 to physical pins 12, 1 and 6 respectively. Adjust the speaker's volume
 with its onboard dial.
 
+### Optional on-device ML score (shadow mode)
+
+Start the same command with `--ml-model pi/models/silentguard-logreg-20261206.json`.
+The runner then computes a small logistic-regression score on the Pi every
+second, over the last 2-second window of wearable and LiDAR data. The
+dashboard shows the score in an extra row. Three windows in a row at 50 % or
+more show **Fall pattern** there and print an `ml_status` line to stderr.
+The score never raises the fusion alarm, which stays rule-based.
+
+The score needs `cluster_extent_m` and `cluster_still_s` in the LiDAR JSON
+([stream interface](../docs/environmental-to-pi.md)). Without them the row
+reports that the score is disabled. The model was fitted offline on 23 marked
+recordings of two people in one room (controlled lying, sitting, bending,
+picking up, walking and standing; no real falls). It is an experiment, not a
+validated fall detector. Window rules and features match the offline
+evaluation; a replay of all 23 recordings through this live path reproduced the
+offline scores in every window.
+
+### Replay a recording on the dashboard
+
+If sensors are unavailable, replay a recorded run through the same fusion,
+optional ML score and dashboard in real time. The dashboard labels the replay
+with the recording name.
+
+```sh
+python3 -B pi/replay_dashboard.py ~/lidar-probe/your-recording \
+  --dashboard-port 8080 --ml-model pi/models/silentguard-logreg-20261206.json --loop
+```
+
+The argument is the recording path without `-lidar.jsonl` / `-wearable.csv`.
+`--speed 2` plays twice as fast.
+
 ## Demo fusion core
 
 `fusion.py` provides a Python 3.10+ rule-based demo core. `AccelerationTrigger`

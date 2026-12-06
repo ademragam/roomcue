@@ -10,14 +10,17 @@ from threading import Thread
 class Dashboard:
     def __init__(self):
         self.status = (False, False, False, None)
+        self.ml = None
+        self.replay = None  # recording name when replaying recorded data
 
-    def publish(self, fusion, now, alarm_id):
+    def publish(self, fusion, now, alarm_id, ml=None):
         wearable = fusion.fresh(fusion.last_wearable, now)
         lidar = fusion.fresh(fusion.last_lidar, now)
         pending = fusion.pending
         waiting = (wearable and lidar and pending is not None
                    and now <= pending.t_monotonic_s + fusion.window_seconds)
         self.status = (wearable, lidar, waiting, alarm_id)
+        self.ml = ml
 
 
 @contextmanager
@@ -33,9 +36,13 @@ def serve_dashboard(port, audio_dir=None):
                 self.respond("text/html; charset=utf-8", page)
             elif self.path == "/status":
                 wearable, lidar, waiting, alarm_id = dashboard.status
-                body = json.dumps(dict(wearable=wearable, lidar=lidar,
-                                       waiting=waiting, alarm=alarm_id,
-                                       audio=list(audio))).encode()
+                status = dict(wearable=wearable, lidar=lidar, waiting=waiting,
+                              alarm=alarm_id, audio=list(audio))
+                if dashboard.ml is not None:
+                    status["ml"] = dashboard.ml
+                if dashboard.replay:
+                    status["replay"] = dashboard.replay
+                body = json.dumps(status).encode()
                 self.respond("application/json", body)
             elif self.path in audio:
                 self.respond("audio/mpeg", audio[self.path])

@@ -1,0 +1,64 @@
+{
+ "name": "silentguard-logreg-20261206",
+ "trained_on": "23 accepted marked runs (Berkan 18, Adem 5), 582 labelled windows, 82 lying",
+ "note": "Hackathon prototype, shadow mode only. Not validated fall detection.",
+ "features": [
+  "peak_g",
+  "variation_g",
+  "direction_x",
+  "direction_y",
+  "direction_z",
+  "cluster_extent_median_m",
+  "cluster_still_max_s",
+  "geometry_missing"
+ ],
+ "fill": [
+  1.1262220722628755,
+  0.03492238303335728,
+  -0.003773862034382126,
+  -0.042138822688143646,
+  0.5651950700942702,
+  0.4107651833401128,
+  1.4022453200013842,
+  0.0
+ ],
+ "center": [
+  1.2686901435031757,
+  0.06577004795877288,
+  0.05981151913844178,
+  -0.082570387258596,
+  0.3945408642915434,
+  0.44282571478926946,
+  2.9212766692239103,
+  0.359106529209622
+ ],
+ "scale": [
+  0.3764372219710915,
+  0.07520390465766631,
+  0.4170189577269481,
+  0.5251972113451056,
+  0.6198429622267673,
+  0.2300612763957893,
+  3.8098331232025955,
+  0.4797385015700116
+ ],
+ "intercept": -4.988133537278959,
+ "coef": [
+  -0.9627086134769196,
+  -2.197115263932469,
+  -0.098271510235813,
+  1.719622470045258,
+  -1.8919150849941488,
+  3.9433739481532295,
+  -0.16391829456457485,
+  -1.8806008603368616
+ ],
+ "threshold": 0.5,
+ "consecutive_windows": 3,
+ "window_seconds": 2.0,
+ "stride_seconds": 1.0,
+ "max_wearable_gap_seconds": 0.25,
+ "min_wearable_samples": 20,
+ "min_lidar_scans": 5,
+ "min_span_seconds": 1.5
+}
