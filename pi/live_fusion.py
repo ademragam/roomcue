@@ -18,6 +18,7 @@ from dashboard import serve_dashboard
 
 from fusion import AccelerationTrigger, Fusion
 from gpio_alarm import gpio_alarm
+from ml_score import MlModel, MlScorer
 from record_wearable import MAX_LINE_BYTES, MILLIS_PERIOD, parse_sample
 
 
@@ -25,11 +26,12 @@ ENVIRONMENTAL = Path(__file__).resolve().parents[1] / "environmental"
 
 
 class LiveInputs:
-    def __init__(self):
+    def __init__(self, scorer=None):
         self.fusion = Fusion()
         self.trigger = AccelerationTrigger()
         self.sender = None
         self.previous_nano_ms = None
+        self.scorer = scorer
 
     def wearable(self, packet, sender, now):
         try:
@@ -52,6 +54,8 @@ class LiveInputs:
             self.trigger.reset()
             self.fusion.invalidate("wearable")
             return
+        if self.scorer is not None:
+            self.scorer.wearable(now, tuple(map(float, fields[1:4])))
         if not self.fusion.fresh(self.fusion.last_wearable, now):
             self.trigger.reset()
         if self.fusion.wearable(now, now):
@@ -65,6 +69,8 @@ class LiveInputs:
             timestamp = status["t_monotonic_s"]
             if type(timestamp) not in (int, float):
                 raise ValueError("invalid LiDAR timestamp")
+            if self.scorer is not None:
+                self.scorer.lidar(status)
             return self.fusion.lidar(timestamp, status["cluster_present"],
                                      status["lidar_hint"], now)
         except (ValueError, KeyError, TypeError, OverflowError):
@@ -72,8 +78,20 @@ class LiveInputs:
             return None
 
 
-def forward_streams(sock, lidar, dashboard=None, beep=None):
-    inputs = LiveInputs()
+def report_ml(scorer, now):
+    """Shadow mode: print ML suspicion events to stderr; they never raise the fusion alarm."""
+    for window_end, probability in scorer.tick(now):
+        print(json.dumps({"ml_status": "ML-Verdacht (Schattenmodus)", "model": scorer.model.name,
+                          "window_end_t_monotonic_s": window_end,
+                          "probability": round(probability, 3)}), file=sys.stderr, flush=True)
+    if scorer.geometry_fields is False:
+        return "LiDAR JSON lacks cluster_extent_m/cluster_still_s; ML score disabled"
+    return None
+
+
+def forward_streams(sock, lidar, dashboard=None, beep=None, scorer=None):
+    inputs = LiveInputs(scorer)
+    warned = False
     partial = b""
     alarm_id = None
     with selectors.DefaultSelector() as selector:
@@ -99,8 +117,15 @@ def forward_streams(sock, lidar, dashboard=None, beep=None):
                         alarm_id = uuid4().hex
                         if beep is not None:
                             beep()
+            now = time.monotonic()
+            if scorer is not None:
+                warning = report_ml(scorer, now)
+                if warning and not warned:
+                    print(warning, file=sys.stderr, flush=True)
+                    warned = True
             if dashboard is not None:
-                dashboard.publish(inputs.fusion, time.monotonic(), alarm_id)
+                dashboard.publish(inputs.fusion, now, alarm_id,
+                                  scorer.snapshot(now) if scorer is not None else None)
 
 
 def main():
@@ -113,7 +138,15 @@ def main():
     audio = parser.add_mutually_exclusive_group()
     audio.add_argument("--alarm-audio-dir", type=Path, help="directory with MP3 alarm announcements")
     audio.add_argument("--gpio-alarm", action="store_true", help="play a short tone on Pi 5 GPIO 18")
+    parser.add_argument("--ml-model", type=Path,
+                        help="optional JSON model; shows a shadow-mode ML score, never drives the alarm")
     args = parser.parse_args()
+    scorer = None
+    if args.ml_model is not None:
+        try:
+            scorer = MlScorer(MlModel.load(args.ml_model))
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            parser.error(f"--ml-model: {error}")
     if args.dashboard_port is not None and not 1 <= args.dashboard_port <= 65535:
         parser.error("--dashboard-port must be between 1 and 65535")
     if args.alarm_audio_dir is not None:
@@ -144,7 +177,7 @@ def main():
                 print(f"LiDAR starting. Listening for wearable on UDP {args.udp_port}.",
                       file=sys.stderr, flush=True)
                 try:
-                    forward_streams(sock, lidar, dashboard, beep)
+                    forward_streams(sock, lidar, dashboard, beep, scorer)
                 finally:
                     if lidar.poll() is None:
                         lidar.send_signal(signal.SIGINT)
