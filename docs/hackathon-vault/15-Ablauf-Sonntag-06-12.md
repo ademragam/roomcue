@@ -11,7 +11,7 @@ tags: [hackathon, silentguard, ablauf, demo, pitch]
 > ```bash
 > cd ~/thermalguard-ml && python3 -B pi/live_fusion.py --area-file environmental/lidar/area.json --dashboard-port 8080 --ml-model pi/models/silentguard-logreg-20261206.json --ml-threshold 0.6 --ml-alarm-after 15
 > ```
-> Für den Lautsprecher `--gpio-alarm` anhängen.
+> Für den Lautsprecher `--gpio-alarm` anhängen. **Seit 11:10 auf dem Pi:** 8 laute Pieptöne mit 2 kHz, etwa 5 s, **nur beim 15-s-KI-Alarm**. Der Regel-Alarm erscheint dann nur im Dashboard. Auf GitHub als [PR #31](https://github.com/ademragam/roomcue/pull/31) offen.
 >
 > **Logik:**
 > - Die KI meldet **„On floor“**, sobald 3 Fenster hintereinander ≥ 0,6 sind.
@@ -34,7 +34,19 @@ tags: [hackathon, silentguard, ablauf, demo, pitch]
 > 1. Das Armband kommt an die Hand, die nichts hält, also nicht an die Hand mit Mikro, Clicker oder Handy.
 > 2. In der Fläche nicht herumstehen: reingehen, hinlegen, aufstehen, rausgehen. Geredet wird außerhalb.
 > 3. Der Stuhl kommt aus der Fläche, Sitzmöbel liegen außerhalb der Bodenzone.
-> 4. Berkan macht die Demo, so wie bei den Aufnahmen.
+> 4. Berkan macht die Demo und trägt das Armband genau wie bei den Aufnahmen (gleiche Hand, gleiche Ausrichtung).
+> 5. **Quer zum LiDAR hinlegen**, mit der Körperseite zum Sensor. Liegt man längs, sieht das LiDAR nur Füße oder Schultern, siehe [16-Technik-Erklaerung-Auswertung](16-Technik-Erklaerung-Auswertung.md) §2.
+> 6. Die Powerbank voll laden und eine Ersatz-Powerbank bereitlegen. Das iPhone bleibt entsperrt, mit der Hotspot-Seite offen.
+>
+> **Generalprobe 10:21–10:23 bestanden:** Beim Gehen und Aufheben blieb der Wert bei 0 %. Hinlegen mit Aufstehen nach 8 s löste keinen Alarm aus. Beim Liegenbleiben kam der Alarm um 10:22:37, genau 15 s nach „On floor“. Die Regel wurde beim Aufstehen kurz scharf gestellt und lief nach 8 s ohne Alarm ab.
+>
+> **Powerbank:** Um 10:27 war die Powerbank vom Armband leer. Vorher kamen schon wiederholt kurze Aussetzer (10:17, 10:26), und dadurch kam „On floor“ zu spät. **Vor dem Pitch die Powerbank voll laden und eine zweite als Ersatz bereitlegen.**
+>
+> **Display vom ThinkPad aus (Pi nutzt Wayland/labwc):** erst den Runner starten, dann:
+> ```bash
+> ssh pi-user@192.0.2.2 'export WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run/user/$(id -u); nohup chromium --ozone-platform=wayland --kiosk --noerrdialogs --disable-infobars http://127.0.0.1:8080 >/tmp/chromium.log 2>&1 &'
+> ```
+> Schließen: `ssh pi-user@192.0.2.2 'pkill chromium'`. Ein leeres Display heißt meistens, dass der Runner nicht läuft.
 >
 > **Ablauf der Demo:** hinlegen, „On floor“ erscheint nach 2–3 s, der Zähler läuft, nach 15 s kommt der Alarm. Optional vorher einmal hinlegen und nach 8 s aufstehen: Dann gibt es keinen Alarm. Das zeigt, dass niemand alarmiert wird, der selbst wieder aufsteht.
 >
@@ -234,7 +246,7 @@ Auf dem ThinkPad heißt der Ordner `~/thermalguard-ml-score` statt `~/thermalgua
 - Ja: „erkennt, wenn jemand am Boden liegt und nach 15 s nicht aufgestanden ist“, „erkennt Liegen am Boden in unseren Testläufen“, „läuft lokal auf dem Pi“, „6 von 6 in zurückgehaltenen Läufen“.
 - Nein: „erkennt Stürze zuverlässig“, „xx % Genauigkeit“, „funktioniert bei jedem“. Der Score ist **keine** Sturzwahrscheinlichkeit, sondern zeigt, wie sehr die Lage den Liegebeispielen aus dem Training ähnelt.
 
-## 7. GitHub (Stand 06.12. 10:15)
+## 7. GitHub (Stand 06.12. 11:50)
 
 **Schon auf `main` (gemergt von Adem, 09:49–09:53 Uhr):**
 - [PR #24](https://github.com/ademragam/roomcue/pull/24) `feat(lidar): expose geometry for local ML scoring` (LiDAR-Felder)
@@ -249,7 +261,9 @@ Auf dem ThinkPad heißt der Ordner `~/thermalguard-ml-score` statt `~/thermalgua
 - Inhalt: Langlieger-Alarm (`--ml-alarm-after`), Schwellen-Schalter (`--ml-threshold`), „On floor“ im Dashboard, Tests und Dokumentation mit den bekannten Fehlalarmen. Shared Pi und zugehörige README, 26/26 lokale Tests auf `main`.
 - [PR #28](https://github.com/ademragam/roomcue/pull/28) bringt die Vault-Kopie in `docs/hackathon-vault/` auf diesen Stand. Er ist anonymisiert wie die erste Kopie.
 
-**Achtung Pi:** Auf dem Pi in `~/thermalguard-ml` läuft unser Stand **ohne** Adems Fix `6ebd4df`, der veraltete LiDAR-Zeilen verwirft und den Puffer beim Start begrenzt. Für die Demo ist das unkritisch, weil es mehrfach live getestet ist. Vor der Demo nicht mehr umkopieren, sondern erst nach dem Pitch.
+**Pi (Stand 11:10):** In `~/thermalguard-ml` liegt jetzt der Stand von PR #27 plus dem neuen Ton (`02d6fe5`), einschließlich Adems Fix `6ebd4df`. Die Tests auf dem Pi laufen durch.
+
+**Ton-Änderung:** [PR #31](https://github.com/ademragam/roomcue/pull/31) `feat(pi): sound a longer, louder alarm only for a long lie` (Branch `feat/pi-louder-long-lie-alarm`), offen, Merge durch Adem. Notizen 14–16 kommen als eigener Docs-PR in die Repo-Kopie.
 
 ## 8. Störungen
 
