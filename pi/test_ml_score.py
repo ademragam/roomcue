@@ -175,9 +175,10 @@ class LongLieTest(unittest.TestCase):
         self.assertEqual(scorer.take_long_lie(), [])
         self.assertIsNone(scorer.snapshot(129.9)["alarm_after"])
 
-    def test_rejects_non_positive_delay(self):
-        with self.assertRaises(ValueError):
-            MlScorer(MlModel(spec()), alarm_after=0)
+    def test_rejects_invalid_delay(self):
+        for delay in (0, -1, math.nan, math.inf, True, "15"):
+            with self.subTest(delay=delay), self.assertRaises(ValueError):
+                MlScorer(MlModel(spec()), alarm_after=delay)
 
 
 class IntegrationTest(unittest.TestCase):

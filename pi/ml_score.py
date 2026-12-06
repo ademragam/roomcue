@@ -86,14 +86,16 @@ class MlScorer:
 
     A person counts as on the floor once `consecutive_windows` windows in a row score at
     or above the threshold, and as up again after `release_windows` scored windows in a row
-    below it. Windows that cannot be scored (wearable gap, too few scans) neither end nor
-    extend an episode. With `alarm_after` set, a scored window above the threshold at least
-    that many seconds after the episode began raises one long-lie event per episode.
+    below it. Windows that cannot be scored (wearable gap, too few scans) do not end an
+    episode; elapsed time includes gaps. With `alarm_after` set, a scored window above
+    the threshold at least that many seconds after the episode began raises one
+    long-lie event per episode.
     """
 
     def __init__(self, model, keep_history=False, alarm_after=None, release_windows=2):
-        if alarm_after is not None and not (isinstance(alarm_after, (int, float)) and alarm_after > 0):
-            raise ValueError("alarm_after must be a positive number of seconds")
+        if alarm_after is not None and (type(alarm_after) not in (int, float)
+                                        or not math.isfinite(alarm_after) or alarm_after <= 0):
+            raise ValueError("alarm_after must be a positive finite number of seconds")
         self.model = model
         self.alarm_after = alarm_after
         self.release_windows = release_windows

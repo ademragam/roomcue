@@ -108,6 +108,8 @@ On its own the score never raises the alarm (shadow mode). Add
 no alarm. The alarm prints a `"Person liegt am Boden"` line with
 `"source": "on-device AI"`, shows on the dashboard like the rule alarm and
 beeps with `--gpio-alarm`. The rule-based fusion alarm stays unchanged.
+The delay uses elapsed Pi time, including data gaps; raising an alarm still
+requires a new valid window at or above the threshold.
 Replaying the held-out recordings through this live code, the rule raised no
 alarm in the 15 harmless runs with either 10 or 15 seconds. The longest
 harmless floor episodes lasted 9 to 10 seconds (standing still, sitting on the
