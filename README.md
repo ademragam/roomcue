@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="docs/assets/thermalguard-mark.svg" alt="" width="80" height="80" />
+  <img src="docs/assets/roomcue-mark.svg" alt="" width="80" height="80" />
 </p>
 
 <p align="center">
-  <img src="docs/assets/thermalguard-banner.svg" alt="Thermalguard. Room sensing and wrist motion." width="100%" />
+  <img src="docs/assets/roomcue-banner.svg" alt="RoomCue. On-device alerts for possible falls." width="100%" />
 </p>
 
 <p align="center">
@@ -24,7 +24,7 @@
 ## The idea
 
 A wrist sensor can capture sudden motion. A room sensor can add context about
-position, visible body extent and stillness. Thermalguard explores how those
+position, visible body extent and stillness. RoomCue explores how those
 signals can support a local **suspected-fall** alert.
 
 Processing is designed to run on the Raspberry Pi, with thermal data staying
@@ -160,7 +160,7 @@ For room mapping, live plots, saved test areas and JSON streaming, see the
 <details>
 <summary>See the wrist enclosure preview</summary>
 
-![Slicer preview of the Thermalguard wrist enclosure](wearable/hardware/enclosure/slicer_preview.png)
+![Slicer preview of the RoomCue wrist enclosure](wearable/hardware/enclosure/slicer_preview.png)
 
 The enclosure is a first-print design. Dimensions and hardware fit still
 need a physical check; printing instructions are in the
