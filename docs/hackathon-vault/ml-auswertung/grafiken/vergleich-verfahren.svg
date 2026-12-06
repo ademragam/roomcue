@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600">
+<rect width="1200" height="600" fill="#ffffff"/>
+<text x="40.0" y="48.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="24" fill="#191919" text-anchor="start" font-weight="700">Beide Sensoren zusammen: alle Liegephasen erkannt, ein Drittel der Fehlalarme</text>
+<text x="40.0" y="80.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#666666" text-anchor="start" font-weight="400">Person A, je eine Runde zurückgehalten: 6 Liegeläufe (3× Rücken, 3× Seite) und 9 harmlose Läufe (je 3× Aufheben, Bodensitzen, Stuhlsitzen)</text>
+<text x="330.0" y="130.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#191919" text-anchor="start" font-weight="650">Liegephasen erkannt (von 6)</text>
+<text x="330.0" y="151.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" fill="#666666" text-anchor="start" font-weight="400">höher ist besser</text>
+<line x1="330.0" x2="330.0" y1="167" y2="511" stroke="#e7e7e7" stroke-width="1"/>
+<text x="330.0" y="531.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">0</text>
+<line x1="510.0" x2="510.0" y1="167" y2="511" stroke="#e7e7e7" stroke-width="1"/>
+<text x="510.0" y="531.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">3</text>
+<line x1="690.0" x2="690.0" y1="167" y2="511" stroke="#e7e7e7" stroke-width="1"/>
+<text x="690.0" y="531.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">6</text>
+<line x1="330" x2="330" y1="167" y2="511" stroke="#c2c2c2" stroke-width="1.5"/>
+<text x="338.0" y="208.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#191919" text-anchor="start" font-weight="400">0/6</text>
+<path d="M330,247.0 h116.0 q4,0 4,4 v16 q0,4 -4,4 h-116.0 z" fill="#8c8c8c"/>
+<text x="458.0" y="264.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#191919" text-anchor="start" font-weight="400">2/6</text>
+<path d="M330,303.0 h56.0 q4,0 4,4 v16 q0,4 -4,4 h-56.0 z" fill="#8c8c8c"/>
+<text x="398.0" y="320.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#191919" text-anchor="start" font-weight="400">1/6</text>
+<path d="M330,359.0 h356.0 q4,0 4,4 v16 q0,4 -4,4 h-356.0 z" fill="#8c8c8c"/>
+<text x="698.0" y="376.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#191919" text-anchor="start" font-weight="400">6/6</text>
+<path d="M330,415.0 h296.0 q4,0 4,4 v16 q0,4 -4,4 h-296.0 z" fill="#8c8c8c"/>
+<text x="638.0" y="432.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#191919" text-anchor="start" font-weight="400">5/6</text>
+<path d="M330,471.0 h356.0 q4,0 4,4 v16 q0,4 -4,4 h-356.0 z" fill="#257de0"/>
+<text x="698.0" y="488.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#191919" text-anchor="start" font-weight="700">6/6</text>
+<text x="770.0" y="130.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#191919" text-anchor="start" font-weight="650">Fehlalarm in harmlosen Läufen (von 9)</text>
+<text x="770.0" y="151.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" fill="#666666" text-anchor="start" font-weight="400">niedriger ist besser</text>
+<line x1="770.0" x2="770.0" y1="167" y2="511" stroke="#e7e7e7" stroke-width="1"/>
+<text x="770.0" y="531.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">0</text>
+<line x1="890.0" x2="890.0" y1="167" y2="511" stroke="#e7e7e7" stroke-width="1"/>
+<text x="890.0" y="531.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">3</text>
+<line x1="1010.0" x2="1010.0" y1="167" y2="511" stroke="#e7e7e7" stroke-width="1"/>
+<text x="1010.0" y="531.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">6</text>
+<line x1="1130.0" x2="1130.0" y1="167" y2="511" stroke="#e7e7e7" stroke-width="1"/>
+<text x="1130.0" y="531.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" fill="#666666" text-anchor="middle" font-weight="400">9</text>
+<line x1="770" x2="770" y1="167" y2="511" stroke="#c2c2c2" stroke-width="1.5"/>
+<text x="778.0" y="208.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#191919" text-anchor="start" font-weight="400">0/9</text>
+<text x="778.0" y="264.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#191919" text-anchor="start" font-weight="400">0/9</text>
+<text x="778.0" y="320.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#191919" text-anchor="start" font-weight="400">0/9</text>
+<path d="M770,359.0 h236.0 q4,0 4,4 v16 q0,4 -4,4 h-236.0 z" fill="#8c8c8c"/>
+<text x="1018.0" y="376.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#191919" text-anchor="start" font-weight="400">6/9</text>
+<path d="M770,415.0 h236.0 q4,0 4,4 v16 q0,4 -4,4 h-236.0 z" fill="#8c8c8c"/>
+<text x="1018.0" y="432.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#191919" text-anchor="start" font-weight="400">6/9</text>
+<path d="M770,471.0 h76.0 q4,0 4,4 v16 q0,4 -4,4 h-76.0 z" fill="#257de0"/>
+<text x="858.0" y="488.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" fill="#191919" text-anchor="start" font-weight="700">2/9</text>
+<text x="40.0" y="208.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#191919" text-anchor="start" font-weight="400">Live-Regel (3 g + LiDAR)</text>
+<text x="40.0" y="264.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#191919" text-anchor="start" font-weight="400">LiDAR-Hinweis allein</text>
+<text x="40.0" y="320.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#191919" text-anchor="start" font-weight="400">z-Score (Anomalie)</text>
+<text x="40.0" y="376.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#191919" text-anchor="start" font-weight="400">Modell, nur LiDAR</text>
+<text x="40.0" y="432.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#191919" text-anchor="start" font-weight="400">Modell, nur Wearable</text>
+<text x="40.0" y="488.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#191919" text-anchor="start" font-weight="700">Modell, beide Sensoren</text>
+<text x="40.0" y="580.0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" fill="#666666" text-anchor="start" font-weight="400">Alarm irgendwo im Lauf, Regeln vor der Aufnahme festgelegt. Kleine Stichprobe: 6/6 entspricht einem 95-%-Intervall von 54–100 %.</text>
+</svg>
