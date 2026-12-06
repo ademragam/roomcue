@@ -84,7 +84,9 @@ dashboard chooses at random and skips the clip it played last. Cancelling
 an alarm stops playback. The clips play locally without an internet connection.
 
 On the Pi 5, use `python3 -B pi/live_fusion.py --dashboard-port 8080
---gpio-alarm` for one short tone on GPIO 18 per new suspected-fall event.
+--gpio-alarm` to beep on GPIO 18 for about 5 seconds per new alarm
+(eight 2 kHz beeps). With `--ml-alarm-after` only the long-lie alarm beeps;
+the rule alarm then shows on the dashboard without sound.
 This mode uses the Pi's `lgpio` package and the DFRobot FIT0449 speaker.
 With the Pi powered off, connect the speaker's signal, power and ground
 to physical pins 12, 1 and 6 respectively. Adjust the speaker's volume
