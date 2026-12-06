@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 280">
-  <title>Thermalguard</title>
+  <title>RoomCue</title>
   <desc>A room-sensing trace and a wrist-motion trace meet at a single point.</desc>
   <rect width="1120" height="280" rx="14" fill="#192d28"/>
   <text x="54" y="156" fill="#f3f0e5" font-family="Helvetica, Arial, sans-serif"
-        font-size="82" font-weight="700" letter-spacing="-4">Thermalguard</text>
+        font-size="90" font-weight="700" letter-spacing="-4">RoomCue</text>
   <text x="58" y="198" fill="#c4d28a" font-family="Helvetica, Arial, sans-serif"
-        font-size="26">Room sensing and wrist motion</text>
+        font-size="28">On-device alerts for possible falls</text>
   <g fill="none" stroke-linecap="round" stroke-linejoin="round">
     <path d="M693 91h93l41 49h191" stroke="#f3f0e5" stroke-width="3"/>
     <path d="M693 190h55l28-28 25 17 26-39" stroke="#c4d28a" stroke-width="3"/>
