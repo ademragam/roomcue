@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://youtu.be/7l30osM9UHA">
-    <img src="https://i.ytimg.com/vi/7l30osM9UHA/maxresdefault.jpg" alt="" width="480" /><br />
+    <img src="docs/assets/youtube-play.svg" alt="" width="24" height="16" />
     <strong>Watch the RoomCue demo on YouTube</strong>
   </a>
 </p>
