@@ -17,6 +17,7 @@ tags: [hackathon, ka-ignite, edge-ai]
 
 ## Notizen
 - **[15-Ablauf-Sonntag-06-12](15-Ablauf-Sonntag-06-12.md): Sonntag hier starten.** Oben der aktuelle Stand (Demo mit Langlieger-Alarm 0,6 / 15 s, Live-Tests), §7 GitHub-Stand, danach Packliste, Aufbau, Pitch, Störungen
+- [16-Technik-Erklaerung-Auswertung](16-Technik-Erklaerung-Auswertung.md): **Technik einfach erklärt** (LiDAR, Armband, Baseline, KI, Kombination), Auswertungstabelle inkl. Ablation, warum Sitzen, Halten und Adem Probleme machen, Verdeckung, Optimierungspotenzial
 - [13-Live-ML-Stresstest-Pitch](13-Live-ML-Stresstest-Pitch.md): Nacht 06.12.: Live-ML im Schattenmodus (Branch, noch ungetestet auf Hardware), Replay-Backup, Stresstest p = 0,003, Pitch-Grafiken, Ablauf für morgen früh
 - [14-Jury-Fragen](14-Jury-Fragen.md): Kern in vier Sätzen und ehrliche Antworten auf schwierige Fragen
 - [12-ML-Serienvergleich](12-ML-Serienvergleich.md): 23 markierte Läufe, lokaler Modellvergleich und separater Test mit Adem; Nachanalyse: Übertragung scheitert v. a. an der Handgelenk-Lage Die optionale lokale ML-Vorschau für den Pi ist per Replay geprüft.

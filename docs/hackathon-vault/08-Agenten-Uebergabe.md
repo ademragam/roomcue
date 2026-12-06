@@ -11,7 +11,7 @@ tags: [hackathon, uebergabe, lidar, wearable, sensorfusion]
 - Getestet: Liegen alarmiert nach 15 s, Hinlegen und Aufstehen löst nichts aus.
 - Bekannte Fehlalarme: Handy in der Armband-Hand und Stuhl in der Zone.
 - Die KI-Basis ist auf `main` (PR #24/#25).
-- Der Langlieger-Alarm ist über [PR #27](https://github.com/ademragam/roomcue/pull/27) nach Review auf `main`.
+- Der Langlieger-Alarm ist über [PR #27](https://github.com/ademragam/roomcue/pull/27) auf `main` (von Adem gemergt). Der längere GPIO-Ton ist über [PR #31](https://github.com/ademragam/roomcue/pull/31) auf `main`. Mit aktiviertem Langlieger-Alarm piept nur dieser. Technik und Auswertung: [16-Technik-Erklaerung-Auswertung](16-Technik-Erklaerung-Auswertung.md).
 
 Alles Weitere steht in [15-Ablauf-Sonntag-06-12](15-Ablauf-Sonntag-06-12.md) (Kasten oben und §7).
 
