@@ -98,6 +98,10 @@ def long_lie_alarm(window_end, floor_since):
 
 def forward_streams(sock, lidar, dashboard=None, beep=None, scorer=None):
     inputs = LiveInputs(scorer)
+    # With the long-lie alarm on, only a person still on the floor sounds the
+    # speaker; the faster rule alarm then shows on the dashboard only.
+    long_lie_on = scorer is not None and scorer.alarm_after is not None
+    rule_beep = None if long_lie_on else beep
     warned = False
     partial = b""
     alarm_id = None
@@ -122,8 +126,8 @@ def forward_streams(sock, lidar, dashboard=None, beep=None, scorer=None):
                     if alarm is not None:
                         print(json.dumps(alarm), flush=True)
                         alarm_id = uuid4().hex
-                        if beep is not None:
-                            beep()
+                        if rule_beep is not None:
+                            rule_beep()
             now = time.monotonic()
             if scorer is not None:
                 warning = report_ml(scorer, now)
@@ -149,7 +153,7 @@ def main():
     parser.add_argument("--dashboard-port", type=int, help="serve the local dashboard on this port")
     audio = parser.add_mutually_exclusive_group()
     audio.add_argument("--alarm-audio-dir", type=Path, help="directory with MP3 alarm announcements")
-    audio.add_argument("--gpio-alarm", action="store_true", help="play a short tone on Pi 5 GPIO 18")
+    audio.add_argument("--gpio-alarm", action="store_true", help="beep for about 5 s on Pi 5 GPIO 18")
     parser.add_argument("--ml-model", type=Path,
                         help="optional JSON model; shows whether a person lies on the floor (shadow mode)")
     parser.add_argument("--ml-threshold", type=float, metavar="P",
