@@ -2,7 +2,7 @@
 
 ## Project context
 
-Team Chronex is building Thermalguard, a hackathon prototype for local fall
+Team Chronex is building RoomCue, a hackathon prototype for local fall
 detection. The system combines environmental sensing with motion data from a
 wearable. Processing runs locally, and thermal data stays on the device.
 

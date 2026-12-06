@@ -33,8 +33,8 @@ cloud service. Thermal-camera integration is still planned.
 
 > **Hackathon prototype.** The thresholds are experimental and fall-detection
 > accuracy has not been validated. The Pi reports live demo alerts in the
-> terminal and on the optional touchscreen dashboard, which can play local
-> voice alerts. Notifications are planned.
+> terminal and on the optional touchscreen dashboard. It can also play a
+> short GPIO tone or a local voice alert. Notifications are planned.
 
 ## How it fits together
 
@@ -82,7 +82,7 @@ Read the contracts: [wearable → Pi](docs/wearable-to-pi.md) and
 | **Wearable · Track 2** | SEN0224/LIS2DH acceleration at nominal 50 Hz, USB CSV, WLAN UDP and mock transport tests. The Pi received samples after a powerbank restart and after a hotspot interruption. | Receive-rate/loss measurements and calibration. |
 | **LiDAR · Track 1** | Room mapping, foreground clusters, position/extent/stillness, configurable length threshold, saved test areas, JSON output and simulation. Initial joint captures reported below. | Fresh validation of the demo threshold and motion/cue timing in repeated trials. |
 | **Thermal camera · Track 1** | Raythink EX100 selected for the planned thermal input. | Camera integration has not started. |
-| **Shared Pi** | Timestamped USB recorder, live fusion of WLAN and LiDAR, terminal alerts and a [touchscreen dashboard](pi/README.md#touchscreen-dashboard) with optional voice alerts. | Notifications. |
+| **Shared Pi** | Timestamped USB recorder, live fusion of WLAN and LiDAR, terminal alerts and a [touchscreen dashboard](pi/README.md#touchscreen-dashboard). Optional audio via a GPIO tone or a browser voice alert. | Notifications. |
 | **Wrist enclosure** | Editable OpenSCAD sources, STL files and fit checks. | Physical print and hardware fit validation. |
 
 An initial [joint Pi/WLAN trial report (PR #11)](https://github.com/ademragam/thermalguard/pull/11)

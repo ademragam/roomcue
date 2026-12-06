@@ -1,4 +1,4 @@
-# Stream interfaces
+# RoomCue stream interfaces
 
 Shared contracts between the sensor tracks and the Pi. This is the one place
 both tracks must agree on. Per the development guidelines, document each stream's
