@@ -1,10 +1,19 @@
 ---
 title: SilentGuard Agenten-Übergabe
-zuletzt_aktualisiert: 2026-12-06 00:47
+zuletzt_aktualisiert: 2026-12-06 10:15
 tags: [hackathon, uebergabe, lidar, wearable, sensorfusion]
 ---
 
 # SilentGuard · Agenten-Übergabe
+
+**Stand 06.12.2026, ca. 10:15 MEZ.** Die KI läuft live auf dem Pi:
+- Schwelle 0,6, Langlieger-Alarm nach 15 s am Boden.
+- Getestet: Liegen alarmiert nach 15 s, Hinlegen und Aufstehen löst nichts aus.
+- Bekannte Fehlalarme: Handy in der Armband-Hand und Stuhl in der Zone.
+- Die KI-Basis ist auf `main` (PR #24/#25).
+- Der Langlieger-Alarm ist als [PR #27](https://github.com/ademragam/roomcue/pull/27) offen.
+
+Alles Weitere steht in [15-Ablauf-Sonntag-06-12](15-Ablauf-Sonntag-06-12.md) (Kasten oben und §7).
 
 **Nachtrag 06.12.2026, ca. 03:00 MEZ.** Ohne Hardware vorbereitet: Live-ML im Schattenmodus (lokaler Branch `feat/pi-ml-score`, Worktree `~/thermalguard-ml-score`, nicht committet), Replay-Demo als Backup, Stresstest und Pitch-Grafiken. **Ablauf für Sonntag am Pi, Schritt für Schritt: [15-Ablauf-Sonntag-06-12](15-Ablauf-Sonntag-06-12.md)** (Entscheidung um 10:30). Jury-Antworten: [14-Jury-Fragen](14-Jury-Fragen.md).
 

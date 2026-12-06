@@ -6,6 +6,45 @@ tags: [hackathon, silentguard, ablauf, demo, pitch]
 
 # SilentGuard · Ablauf Sonntag 06.12. am Pi
 
+> [!important] Stand 06.12. ca. 10:10: Demo-Konfiguration mit Langlieger-Alarm
+> **Startbefehl (Pi):**
+> ```bash
+> cd ~/thermalguard-ml && python3 -B pi/live_fusion.py --area-file environmental/lidar/area.json --dashboard-port 8080 --ml-model pi/models/silentguard-logreg-20261206.json --ml-threshold 0.6 --ml-alarm-after 15
+> ```
+> Für den Lautsprecher `--gpio-alarm` anhängen.
+>
+> **Logik:**
+> - Die KI meldet **„On floor“**, sobald 3 Fenster hintereinander ≥ 0,6 sind.
+> - Liegt die Person danach **15 s** weiter, gibt es einen **echten Alarm**: Dashboard, Terminal-Zeile „Person liegt am Boden“ und mit `--gpio-alarm` den Ton.
+> - Wer vorher aufsteht, löst nichts aus. Als aufgestanden gilt die Person nach 2 Fenstern unter der Schwelle. Einzelne Ausreißer und WLAN-Aussetzer setzen die Uhr nicht zurück.
+> - Die Aufprall-Regel (3 g + LiDAR) bleibt unverändert als zweiter Alarmweg.
+>
+> **Live getestet (09:58–10:09):**
+>
+> | Test | Ergebnis |
+> |---|---|
+> | Stehen, Arme hängen | 0 % (bei 0,5 und breitbeinig vorher knapp: 45–62 %) |
+> | Hinlegen, nach 10 s aufstehen | „On floor“, kein Alarm |
+> | Rückenlage 25 s | Alarm nach 15 s (94 %) |
+> | Seitenlage 20 s | Alarm nach 15 s (100 %, LiDAR 1,47 m) |
+> | **Stehen mit Handy in der Armband-Hand** | **Fehlalarm**: Das Handgelenk ist gedreht wie in der Seitenlage |
+> | **Stuhl, Hände auf den Oberschenkeln** | **Fehlalarm**: Handgelenk und LiDAR wie in der Rückenlage, 78 % zu Beginn |
+>
+> **Regeln für die Demo:**
+> 1. Das Armband kommt an die Hand, die nichts hält, also nicht an die Hand mit Mikro, Clicker oder Handy.
+> 2. In der Fläche nicht herumstehen: reingehen, hinlegen, aufstehen, rausgehen. Geredet wird außerhalb.
+> 3. Der Stuhl kommt aus der Fläche, Sitzmöbel liegen außerhalb der Bodenzone.
+> 4. Berkan macht die Demo, so wie bei den Aufnahmen.
+>
+> **Ablauf der Demo:** hinlegen, „On floor“ erscheint nach 2–3 s, der Zähler läuft, nach 15 s kommt der Alarm. Optional vorher einmal hinlegen und nach 8 s aufstehen: Dann gibt es keinen Alarm. Das zeigt, dass niemand alarmiert wird, der selbst wieder aufsteht.
+>
+> **Warum 0,6 und 15 s:**
+> - 0,6 liegt im Raster des Stresstests: Alle 6 Liegeläufe wurden in jeder Einstellung erkannt, bei 0,6 gab es 0–2 von 9 Fehlalarme.
+> - 15 s: Mit dem Live-Code auf den zurückgehaltenen Aufnahmen gab es 0 von 15 Fehlalarmen. Die längste harmlose Episode dauerte 10 s, mit 15 s bleiben also 5 s Abstand. Skript: [langlieger-20261206.py](ml-auswertung/langlieger-20261206.py).
+> - Berichtet bleiben die vorab festgelegten Zahlen (0,5 / 3 Fenster).
+>
+> **Code:** Die KI-Basis ist auf GitHub-`main` (PR #24/#25, von Adem gemergt). Der Langlieger-Alarm und `--ml-threshold` sind als [PR #27](https://github.com/ademragam/roomcue/pull/27) offen. Details in §7. Alle 24 Tests laufen auf ThinkPad und Pi durch, auf `main` angewendet 26/26. Live- und Offline-Score sind in allen 661 Fenstern gleich.
+
 **Hier morgen starten und von oben nach unten abarbeiten.** Alle Befehle sind kopierfertig. Hintergrund zu Live-KI, Stresstest und Grafiken: [13-Live-ML-Stresstest-Pitch](13-Live-ML-Stresstest-Pitch.md). Antworten für die Jury: [14-Jury-Fragen](14-Jury-Fragen.md).
 
 ## Ziel des Tages
@@ -34,7 +73,7 @@ Pitch-Zeit: ________ (vor Ort eintragen)
 
 ## 0. Vor dem Losgehen: Packliste
 
-- [ ] **ThinkPad mit Ladekabel.** Der geprüfte KI-Code lag zum Zeitpunkt der Vorbereitung im lokalen Checkout `~/thermalguard-ml-score` und war auf dem Pi noch nicht installiert.
+- [ ] **ThinkPad mit Ladekabel.** Der KI-Code liegt in `~/thermalguard-ml-score`, inzwischen auch auf dem Pi und auf GitHub (siehe §7).
 - [ ] Optional als Sicherung: den Ordner `~/thermalguard-ml-score` auf einen USB-Stick kopieren.
 - [ ] Pi 5 mit Netzteil und Waveshare-Display
 - [ ] RPLIDAR C1 mit USB-Kabel und Halter
@@ -127,10 +166,10 @@ So sieht die KI-Zeile aus: Unter „On-device AI (shadow mode, does not raise th
 | Test | Erwartet | Ergebnis |
 |---|---|---|
 | Start, wenige Sekunden warten | Wert springt von „–“ auf eine Prozentzahl. Text: „Lying-pattern score, 0/3 windows above 50 %“ | |
-| In der Fläche ruhig stehen, 15 s | niedriger Wert, deutlich unter 50 %, kein „Fall pattern“ | |
-| Rückenlage, langsam hinlegen, 15 s liegen | nach etwa 2–8 s Wert „**Fall pattern**“, Text „Score above 50 % in 3 windows in a row“, im Terminal eine Zeile `ml_status … ML-Verdacht (Schattenmodus)`. Die Regel löst **ohne** Armausschlag **nicht** aus. | |
-| Seitenlage, Knie angezogen, 15 s | wie Rückenlage | |
-| Liegen plus Armausschlag | Regel: „**Sturzverdacht**“ wie bisher | |
+| In der Fläche ruhig stehen, 15 s | niedriger Wert, deutlich unter 50 %, kein „Fall pattern“ | 0 % |
+| Rückenlage, langsam hinlegen, 15 s liegen (09:32, Pi-Zeit) | nach etwa 2–8 s Wert „**Fall pattern**“, Text „Score above 50 % in 3 windows in a row“, im Terminal eine Zeile `ml_status … ML-Verdacht (Schattenmodus)`. Die Regel löst **ohne** Armausschlag **nicht** aus. | „Fall pattern“ nach 4 s, Regel still |
+| Seitenlage, Knie angezogen, 15 s | wie Rückenlage | „Fall pattern“ nach 3 s (94–98 %), Regel still |
+| Liegen plus Armausschlag | Regel: „**Sturzverdacht**“ wie bisher. **Armausschlag direkt beim Ankommen am Boden, dann ruhig liegen.** Die Regel braucht nach dem Ausschlag ein neues „liegt ruhig“ vom LiDAR innerhalb von 8 s. Wer erst 5 s liegt und dann ausschlägt, bekommt keinen Alarm. | 2 von 3 ausgelöst, jeweils 7 s nach dem Ausschlag. Der Fehlversuch hatte den Ausschlag vermutlich vor dem Hinlegen. |
 | Aufstehen, Fläche verlassen | Wert fällt wieder ab | |
 | Stuhl, Hände auf den Oberschenkeln, 15 s | **Fehlalarm möglich** (bekannte Schwäche, bei Berkan 2 von 9). Nur notieren, nichts ändern. | |
 | Boden-Sitzen, Beine ausgestreckt | eher kein „Fall pattern“ | |
@@ -182,9 +221,9 @@ Auf dem ThinkPad heißt der Ordner `~/thermalguard-ml-score` statt `~/thermalgua
 
 **Ablauf der Live-Demo** (bei Grün in 3h):
 1. Dashboard sichtbar, die KI-Zeile zeigt einen niedrigen Wert.
-2. Berkan geht in die Fläche und legt sich langsam hin. Die KI-Zeile steigt, nach ein paar Sekunden steht dort „Fall pattern“. Die Regel schweigt.
+2. Berkan geht in die Fläche und legt sich langsam hin, **ohne Armausschlag**. Die KI-Zeile steigt, nach 3–4 s steht dort „Fall pattern“. Die Regel schweigt. (Am Pi bestätigt, 09:32 und 09:33.)
 3. Dazu sagen: „Ohne Aufprall schweigt die Regel. Die KI auf dem Pi hat das Liegen trotzdem erkannt.“
-4. Armausschlag: Die Regel löst „Sturzverdacht“ aus.
+4. Armausschlag: Die Regel löst „Sturzverdacht“ aus. **Wichtig:** Der Ausschlag muss direkt beim Ankommen am Boden kommen, danach ruhig liegen. Liegt man schon über 5 s still, löst die Regel nicht mehr aus. Der Ablauf für die Demo wird gerade am Pi getestet, siehe §9.
 5. Nicht auf den Stuhl setzen, das ist die bekannte Schwäche. Sie steht aber auf der Folie zu den Grenzen.
 
 **Proben:**
@@ -192,14 +231,25 @@ Auf dem ThinkPad heißt der Ordner `~/thermalguard-ml-score` statt `~/thermalgua
 - [ ] Den Pitch einmal mit Stoppuhr sprechen.
 
 **Was ihr sagen dürft und was nicht:**
-- Ja: „erkennt Liegen am Boden in unseren Testläufen“, „läuft lokal auf dem Pi“, „6 von 6 in zurückgehaltenen Läufen“.
+- Ja: „erkennt, wenn jemand am Boden liegt und nach 15 s nicht aufgestanden ist“, „erkennt Liegen am Boden in unseren Testläufen“, „läuft lokal auf dem Pi“, „6 von 6 in zurückgehaltenen Läufen“.
 - Nein: „erkennt Stürze zuverlässig“, „xx % Genauigkeit“, „funktioniert bei jedem“. Der Score ist **keine** Sturzwahrscheinlichkeit, sondern zeigt, wie sehr die Lage den Liegebeispielen aus dem Training ähnelt.
 
-## 7. GitHub (offene Entscheidung)
+## 7. GitHub (Stand 06.12. 10:15)
 
-Für die Live-KI gehören laut `CLAUDE.md` die beiden Teile in separate Änderungen:
-1. `feat(lidar): …` mit den zwei LiDAR-Feldern in `environmental/` und der Doku in `docs/`
-2. `feat(pi): …` mit KI-Score, Replay, Dashboard und README in `pi/`
+**Schon auf `main` (gemergt von Adem, 09:49–09:53 Uhr):**
+- [PR #24](https://github.com/ademragam/roomcue/pull/24) `feat(lidar): expose geometry for local ML scoring` (LiDAR-Felder)
+- [PR #25](https://github.com/ademragam/roomcue/pull/25) `feat(pi): add on-device shadow ML scoring and replay` (KI im Schattenmodus, Replay, Modell)
+- [PR #23](https://github.com/ademragam/roomcue/pull/23) Hackathon-Übergabe: Vault-Kopie in `docs/hackathon-vault/`, Stand von etwa 09:45
+- [PR #26](https://github.com/ademragam/roomcue/pull/26) README mit Live-Demo-Ergebnissen
+- Zusätzlich hat Adem `6ebd4df fix(pi): validate ML timestamps and bound startup buffers` direkt auf `main` gelegt.
+
+**Langlieger-Alarm als PR (06.12. ca. 10:25, nach OK von Berkan):**
+- [PR #27](https://github.com/ademragam/roomcue/pull/27) `feat(pi): raise a long-lie alarm from the on-device ML score`, Branch `feat/pi-ml-long-lie-alarm`, Commit `6626efe`.
+- Er ist **offen und nicht gemergt**. Mergen entscheidet Adem.
+- Inhalt: Langlieger-Alarm (`--ml-alarm-after`), Schwellen-Schalter (`--ml-threshold`), „On floor“ im Dashboard, Tests, README mit den bekannten Fehlalarmen. Alles in `pi/`, 26/26 Tests auf `main`.
+- Dazu kommt ein Docs-PR, der die Vault-Kopie in `docs/hackathon-vault/` auf diesen Stand bringt. Er ist anonymisiert wie die erste Kopie.
+
+**Achtung Pi:** Auf dem Pi in `~/thermalguard-ml` läuft unser Stand **ohne** Adems Fix `6ebd4df`, der veraltete LiDAR-Zeilen verwirft und den Puffer beim Start begrenzt. Für die Demo ist das unkritisch, weil es mehrfach live getestet ist. Vor der Demo nicht mehr umkopieren, sondern erst nach dem Pitch.
 
 ## 8. Störungen
 
@@ -219,9 +269,9 @@ Für die Live-KI gehören laut `CLAUDE.md` die beiden Teile in separate Änderun
 
 | Uhrzeit | Was | Ergebnis |
 |---|---|---|
-| | Alte Demo (Schritt 2) | |
-| | Rechenzeit Pi (3c) | |
-| | KI-Tests (3g) | |
+| 09:17–09:30 | Alte Demo (Schritt 2) | lief stabil, beide Streams live. Im Status-Log kein Regel-Alarm: Der Ausschlag kam nach der Anleitung „5 s warten“ zu spät, siehe 3g. |
+| ca. 09:28 | Rechenzeit Pi (3c) | 0,32 ms Median, 0,62 ms Maximum pro Fenster, die Tests auf dem Pi laufen durch |
+| 09:31–09:42 | KI-Tests (3g) | Stehen 0 %. Rücken- und Seitenlage ergeben „Fall pattern“ nach 3–4 s, die Regel bleibt still. Liegen plus sofortiger Ausschlag: KI und Regel lösen aus, die Regel nach 7 s. Zwei weitere Episoden mit „Fall pattern“ (09:34:27, 09:35:07), vermutlich Stuhl und Boden-Sitzen, noch bestätigen. |
 | | Entscheidung 10:30 | Grün / Plan B |
 | | Test ohne Internet (4) | |
 | | Probe 1 / Probe 2 | |
